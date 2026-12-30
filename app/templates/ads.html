@@ -1,0 +1,25 @@
+{% extends "admin_base.html" %}
+{% block title %}Reklam performansı{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>Reklam performansı</h2>
+  <p class="empty">Harcamayı şimdilik elle giriyoruz (Google/Meta bağlantısı Aşama 7'de). Talep kaynağını CRM'de doğru seçersen talep başı maliyet burada otomatik hesaplanır. Sitenin kendi formundan gelen talepler "web formu" sayılır, hangi reklamdan geldiği ayrı izlenmez.</p>
+  <form class="filters" method="get"><input type="month" name="ay" value="{{ month }}" style="width:auto" aria-label="Ay"><button class="btn" type="submit" style="padding:8px 16px">Göster</button></form>
+  <div class="scroll"><table>
+    <tr><th>Kanal</th><th>Harcama</th><th>Gelen talep</th><th>Talep başı maliyet</th><th>Kazanılan</th><th>Kazanç başı maliyet</th></tr>
+    {% for r in rows %}<tr><td>{{ r.channel }}</td><td>{{ r.spend|tl }}</td><td>{{ r.leads }}</td><td>{{ r.cpl|tl if r.cpl is not none else '-' }}</td><td>{{ r.won }}</td><td>{{ r.cpa|tl if r.cpa is not none else '-' }}</td></tr>{% endfor %}
+  </table></div>
+  <h3 style="margin:26px 0 10px">Reklam harcaması ekle</h3>
+  <form class="stack" method="post" action="/admin/finans/yeni">
+    <input type="hidden" name="kind" value="gider"><input type="hidden" name="category" value="reklam">
+    <label>Kanal <select name="channel">{% for c in channels %}<option>{{ c }}</option>{% endfor %}</select></label>
+    <label>Tutar (₺) <input name="amount" required inputmode="decimal"></label>
+    <label>Tarih <input type="date" name="tx_date" value="{{ today }}"></label>
+    <label>Not <input name="note" maxlength="300"></label>
+    <button class="btn" type="submit">Kaydet</button>
+  </form>
+  {% if entries %}<h3 style="margin:26px 0 10px">Bu ayın harcamaları</h3><div class="scroll"><table><tr><th>Tarih</th><th>Kanal</th><th>Tutar</th><th>Not</th><th></th></tr>
+    {% for t in entries %}<tr><td>{{ t.tx_date }}</td><td>{{ t.channel or '-' }}</td><td>{{ t.amount|tl }}</td><td>{{ t.note }}</td>
+    <td><form method="post" action="/admin/finans/{{ t.id }}/sil" onsubmit="return confirm('Silinsin mi?')"><input type="hidden" name="back" value="/admin/reklam"><button class="btn danger" type="submit">Sil</button></form></td></tr>{% endfor %}</table></div>{% endif %}
+</div></section>
+{% endblock %}

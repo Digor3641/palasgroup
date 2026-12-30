@@ -1,0 +1,16 @@
+{% extends "admin_base.html" %}
+{% block title %}Yedek{% endblock %}
+{% block content %}
+<h2>Yedek</h2>
+<p class="empty">Müşteri, teklif ve finans verilerinin tamamı tek bir veritabanı dosyasında durur. Yüklenen görseller ayrı klasörde. Aşağıdaki düğme ikisini birlikte tek zip olarak indirir.</p>
+<div class="pnl" style="max-width:640px">
+  <p>Yüklü görsel sayısı: <b>{{ n_uploads }}</b></p>
+  <form method="post" action="/admin/yedek/indir"><button class="btn" type="submit">Yedeği indir (.zip)</button></form>
+  <ul class="tick" style="margin-top:14px">
+    <li>İndirdiğin dosyayı bilgisayarına ve ikinci bir yere (USB, kişisel bulut) kopyala.</li>
+    <li>Haftada en az bir kez, büyük bir iş girdiğinde de ayrıca yedek al.</li>
+    <li>Dosyada müşteri bilgileri ve mali veriler var. Kimseyle paylaşma, herkese açık bir yere yükleme.</li>
+    <li>Sunucuda otomatik gece yedeği kurulumu için docs/yayin-rehberi.md dosyasına bak.</li>
+  </ul>
+</div>
+{% endblock %}

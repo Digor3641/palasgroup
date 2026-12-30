@@ -1,0 +1,19 @@
+{% extends "admin_base.html" %}
+{% block title %}Projeler{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>Projeler</h2>
+  {% if rows %}<div class="scroll"><table>
+    <tr><th>Proje</th><th>Müşteri</th><th>Bölüm</th><th>Durum</th><th>Teklif</th><th>Gelir</th><th>Gider</th><th>Kâr</th><th></th></tr>
+    {% for p in rows %}<tr><td>{{ p.name }}</td><td>{{ p.customer or '-' }}</td><td>{{ DIVISIONS[p.division] }}</td><td>{{ p.status }}</td>
+      <td>{{ p.quoted|tl }}</td><td>{{ p.inc|tl }}</td><td>{{ p.exp|tl }}</td>
+      <td class="{{ 'pos' if p.inc >= p.exp else 'neg' }}">{{ (p.inc - p.exp)|tl }}</td><td><a href="/admin/projeler/{{ p.id }}">Aç</a></td></tr>{% endfor %}
+  </table></div>{% else %}<p class="empty">Henüz proje yok. Kabul edilen bir teklifi projeye çevirebilir ya da aşağıdan elle ekleyebilirsin.</p>{% endif %}
+  <h3 style="margin:28px 0 10px">Elle proje ekle</h3>
+  <form class="row" method="post" action="/admin/projeler/yeni">
+    <input name="name" required maxlength="120" placeholder="Proje adı" style="max-width:320px" aria-label="Proje adı">
+    <select name="division" style="width:auto" aria-label="Bölüm">{% for d, label in DIVISIONS.items() %}<option value="{{ d }}">{{ label }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">Ekle</button>
+  </form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "admin_base.html" %}
+{% block title %}Tahsilat takibi{% endblock %}
+{% block content %}
+<h2>Tahsilat takibi</h2>
+<div class="kpis">
+  <div class="kpi"><small>Bekleyen toplam</small><b>{{ total|tl }}</b></div>
+  <div class="kpi"><small>Vadesi geçen ({{ over_n }} taksit)</small><b class="{{ 'down' if over_n else 'flat' }}">{{ over_total|tl }}</b></div>
+</div>
+{% if rows %}<div class="scroll"><table>
+  <tr><th>Vade</th><th>Proje / müşteri</th><th>Taksit</th><th>Tutar</th><th>Durum</th><th></th></tr>
+  {% for r in rows %}<tr><td>{{ r.due_date }}</td><td><a href="/admin/projeler/{{ r.project_id }}">{{ r.project }}</a><br><small class="empty">{{ r.customer or '-' }}</small></td>
+    <td>{{ r.title }}</td><td>{{ r.amount|tl }}</td>
+    <td>{% if r.due_date < today %}<span class="neg"><b>Vadesi geçti</b></span>{% else %}bekliyor{% endif %}</td>
+    <td><form method="post" action="/admin/taksit/{{ r.id }}/ode" onsubmit="return confirm('Tahsil edildi olarak işaretlensin ve gelir kaydı oluşturulsun mu?')"><button class="btn" type="submit" style="padding:6px 12px">Tahsil edildi</button></form></td></tr>{% endfor %}
+</table></div>{% else %}<p class="empty">Bekleyen taksit yok. Ödeme planlarını proje sayfasından oluşturabilirsin.</p>{% endif %}
+{% endblock %}

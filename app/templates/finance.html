@@ -1,0 +1,21 @@
+{% extends "admin_base.html" %}
+{% block title %}Finans{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>Finans</h2>
+  <form class="filters" method="get"><input type="month" name="ay" value="{{ month }}" style="width:auto" aria-label="Ay"><button class="btn" type="submit" style="padding:8px 16px">Göster</button></form>
+  <div class="stats">
+    <div class="stat"><b class="pos">{{ inc|tl }}</b><span>gelir</span></div>
+    <div class="stat"><b class="neg">{{ exp|tl }}</b><span>gider</span></div>
+    <div class="stat"><b class="{{ 'pos' if inc >= exp else 'neg' }}">{{ (inc - exp)|tl }}</b><span>net</span></div>
+  </div>
+  {% if by_cat %}<h3 style="margin-bottom:8px">Giderler kategoriye göre</h3><ul class="tick">{% for k, v in by_cat %}<li>{{ k }}: {{ v|tl }}</li>{% endfor %}</ul>{% endif %}
+  <h3 style="margin:26px 0 10px">Kayıt ekle</h3>
+  {% include "_txform.html" %}
+  <h3 style="margin:26px 0 10px">Hareketler</h3>
+  {% if tx %}<div class="scroll"><table><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Proje</th><th>Tutar</th><th>Not</th><th></th></tr>
+    {% for t in tx %}<tr><td>{{ t.tx_date }}</td><td>{{ t.kind }}</td><td>{{ t.category }}</td><td>{{ t.project or '-' }}</td><td>{{ t.amount|tl }}</td><td>{{ t.note }}</td>
+    <td><form method="post" action="/admin/finans/{{ t.id }}/sil" onsubmit="return confirm('Silinsin mi?')"><input type="hidden" name="back" value="/admin/finans"><button class="btn danger" type="submit">Sil</button></form></td></tr>{% endfor %}
+  </table></div>{% else %}<p class="empty">Bu ay kayıt yok.</p>{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "admin_base.html" %}
+{% block title %}Önce / sonra{% endblock %}
+{% block content %}
+<h2>Önce / sonra setleri</h2>
+<p class="empty">Bir işin ÖNCE ve SONRA fotoğraflarını (her biri için 1 veya daha fazla, en fazla {{ max_set }}) ve varsa videosunu ekle. Set, sitedeki ilgili sekmede görünür ve <b>kod klasöründe kalıcı</b> saklanır. İstersen sistem bunlardan dikey bir video hazırlar, açıklamasını yazar ve sosyal medyada paylaşır.</p>
+
+<div class="pnl" style="margin:14px 0 24px;max-width:760px">
+  <h3>Yeni set ekle</h3>
+  <form class="stack" method="post" action="/admin/onceki-sonraki" enctype="multipart/form-data" style="max-width:none">
+    <label>Hangi sekme?
+      <select name="category_id" required>{% for c in cats %}<option value="{{ c.id }}">{{ c.name }} ({{ DIVISIONS[c.division] }})</option>{% endfor %}</select></label>
+    <label>Başlık (örn. Gebze villa salon boyası) <input name="title" maxlength="120"></label>
+    <label>Kısa açıklama (isteğe bağlı) <input name="description" maxlength="500"></label>
+    <label>ÖNCE fotoğrafları (bir veya birden fazla seç; JPG, PNG, WEBP, her biri en fazla 5 MB)
+      <input type="file" name="before" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    <label>SONRA fotoğrafları (bir veya birden fazla seç)
+      <input type="file" name="after" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    <fieldset style="border:1px solid #2a3f6e;border-radius:10px;padding:10px 14px">
+      <legend>Bu iş için video var mı?</legend>
+      <label><input type="radio" name="has_video" value="hayir" checked onchange="document.getElementById('vbox').hidden=true"> Hayır, sadece fotoğraf</label>
+      <label><input type="radio" name="has_video" value="evet" onchange="document.getElementById('vbox').hidden=false"> Evet, video de var</label>
+      <div id="vbox" hidden style="margin-top:8px">
+        <label>Video dosyaları (MP4, MOV veya WEBM; bir veya birden fazla, her biri en fazla {{ video_mb }} MB)
+          <input type="file" name="videos" accept="video/mp4,video/quicktime,video/webm" multiple></label>
+      </div>
+    </fieldset>
+    <label>Sosyal medya
+      <select name="mode">
+        <option value="onay" {{ 'selected' if not auto_default }}>Videoyu hazırla, ben onaylayınca paylaş</option>
+        <option value="auto" {{ 'selected' if auto_default }}>Videoyu hazırla ve OTOMATİK paylaş</option>
+        <option value="hayir">Sadece siteye ekle, paylaşma</option>
+      </select></label>
+    <button class="btn" type="submit">Seti kaydet</button>
+  </form>
+</div>
+
+<h3 style="margin:10px 0 12px">Mevcut setler ({{ items|length }})</h3>
+{% for s in items %}
+<div class="ba-set" style="margin-bottom:14px">
+  <div class="row" style="justify-content:space-between">
+    <strong>{{ s.title or s.cat }}</strong>
+    <span><span class="badge {{ 'ind' if s.division == 'industrial' }}">{{ s.cat }}</span>
+    {% if s.job %}<span class="pill">{{ labels[s.job.status] }}</span>{% endif %}</span>
+  </div>
+  <div class="ba-group b"><h4>ÖNCE ({{ s.before|length }})</h4><div class="ba-grid sm">{% for u in s.before %}<img src="{{ u }}" alt="" loading="lazy">{% endfor %}</div></div>
+  <div class="ba-group a"><h4>SONRA ({{ s.after|length }})</h4><div class="ba-grid sm">{% for u in s.after %}<img src="{{ u }}" alt="" loading="lazy">{% endfor %}</div></div>
+  {% if s.videos %}<div class="ba-group v"><h4>VİDEO ({{ s.videos|length }})</h4><div class="ba-grid sm">{% for u in s.videos %}<video src="{{ u }}" preload="metadata" muted></video>{% endfor %}</div></div>{% endif %}
+  <div class="row" style="margin-top:10px">
+    <form class="tbl-form" method="post" action="/admin/onceki-sonraki/{{ s.id }}/paylas">
+      <select name="mode"><option value="onay">Onaylı paylaş</option><option value="auto">Otomatik paylaş</option></select>
+      <button class="btn alt" type="submit" style="padding:6px 12px;font-size:.85rem">Sosyal medyada paylaş</button></form>
+    <form method="post" action="/admin/onceki-sonraki/{{ s.id }}/sil" onsubmit="return confirm('Set ve dosyaları silinsin mi?')"><button class="btn danger" type="submit">Sil</button></form>
+  </div>
+</div>
+{% else %}<p class="empty">Henüz set yok.</p>{% endfor %}
+{% endblock %}

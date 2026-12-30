@@ -1,0 +1,52 @@
+{% extends "admin_base.html" %}
+{% block title %}Site görselleri{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>Site görselleri</h2>
+  <p>Web sitenin ön yüzündeki fotoğrafları buradan yönetirsin. Yüklediğin fotoğraf hemen sitede görünür, silersen site eski sade haline döner.
+     En iyi sonuç için <b>kendi işlerinin yatay fotoğraflarını</b> kullan. Telefonla çekilmiş gerçek fotoğraflar hazır görsellerden çok daha güven verir.</p>
+  <p class="empty">{% if has_pil %}Yüklediğin fotoğraflar otomatik küçültülür, doğru yöne çevrilir ve içindeki konum bilgisi silinir. Dosya en fazla {{ max_mb }} MB olabilir.
+     {% else %}Dosya en fazla {{ max_mb }} MB olabilir. (Sunucuya <code>Pillow</code> kurulursa fotoğraflar otomatik küçültülür.){% endif %}</p>
+  <p class="empty">Sitenin diğer fotoğrafları (çalışma bölümleri, önce/sonra) için <a href="/admin">Site içeriği</a> ve <a href="/admin/onceki-sonraki">Önce / sonra</a> sayfalarını kullan: oradaki fotoğraflar bölüm kapağı olarak da otomatik görünür.</p>
+
+  {% for s in slots %}
+  <div class="adm-cat" id="{{ s.key }}" style="margin-top:22px">
+    <div class="row" style="justify-content:space-between">
+      <strong>{{ s.title }}</strong>
+      <span class="badge">{{ s['items']|length }} / {{ s.limit }} fotoğraf</span>
+    </div>
+    <p style="margin:6px 0 12px;color:var(--muted)">{{ s.hint }}</p>
+
+    {% if s['items'] %}<div class="grid">
+      {% for it in s['items'] %}<div class="card">
+        <img src="{{ it.url }}" alt="{{ it.alt }}" loading="lazy">
+        <div class="pad">
+          <form method="post" action="/admin/site-gorselleri/{{ s.key }}/aciklama" class="row" style="margin-bottom:8px">
+            <input type="hidden" name="file" value="{{ it.file }}">
+            <input name="alt" value="{{ it.alt }}" maxlength="160" placeholder="Kısa açıklama (örn. Fabrika çatı montajı)" aria-label="Açıklama" style="flex:1;min-width:0">
+            <button class="btn alt" type="submit" style="padding:6px 12px;font-size:.85rem">Kaydet</button>
+          </form>
+          <div class="row">
+            {% if s.limit > 1 %}
+            <form method="post" action="/admin/site-gorselleri/{{ s.key }}/tasi"><input type="hidden" name="file" value="{{ it.file }}"><input type="hidden" name="yon" value="yukari">
+              <button class="btn alt" type="submit" style="padding:6px 12px;font-size:.85rem" {{ 'disabled' if loop.first }} aria-label="Öne al">←</button></form>
+            <form method="post" action="/admin/site-gorselleri/{{ s.key }}/tasi"><input type="hidden" name="file" value="{{ it.file }}"><input type="hidden" name="yon" value="asagi">
+              <button class="btn alt" type="submit" style="padding:6px 12px;font-size:.85rem" {{ 'disabled' if loop.last }} aria-label="Sona al">→</button></form>
+            {% endif %}
+            <form method="post" action="/admin/site-gorselleri/{{ s.key }}/sil" onsubmit="return confirm('Bu fotoğraf silinsin mi?')">
+              <input type="hidden" name="file" value="{{ it.file }}"><button class="btn danger" type="submit">Sil</button></form>
+          </div>
+        </div>
+      </div>{% endfor %}
+    </div>{% else %}<p class="empty">Henüz fotoğraf yok, site bu alanı sade gösteriyor.</p>{% endif %}
+
+    <form class="stack" method="post" action="/admin/site-gorselleri/{{ s.key }}/yukle" enctype="multipart/form-data" style="margin-top:14px">
+      <label>{{ 'Fotoğrafı değiştir (eskisinin yerine geçer)' if s.limit == 1 and s['items'] else 'Fotoğraf ekle (birden fazla seçebilirsin)' }}
+        <input type="file" name="files" accept="image/jpeg,image/png,image/webp" {{ '' if s.limit == 1 else 'multiple' }} required></label>
+      <label>Kısa açıklama (isteğe bağlı) <input name="alt" maxlength="160"></label>
+      <button class="btn" type="submit">Yükle</button>
+    </form>
+  </div>
+  {% endfor %}
+</div></section>
+{% endblock %}

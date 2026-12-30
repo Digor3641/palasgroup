@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ DIVISIONS[div] }} | PALAS GROUP - Kocaeli ve İstanbul{% endblock %}
+{% block desc %}{{ DIVISIONS[div] }}: {{ DIV_INFO[div].tagline }}. Kocaeli ve İstanbul'da ücretsiz keşif ve yazılı net fiyat.{% endblock %}
+{% block content %}
+{% set groups = menu() %}
+{% set ph = site_img(div) %}<div class="hero{{ ' has-img' if ph }}"{% if ph %} style="--hero-img:url('{{ ph.url }}')"{% endif %}><div class="wrap">
+  <span class="badge {{ 'ind' if div == 'industrial' }}">{{ DIVISIONS[div] }}</span>
+  <h1 style="margin-top:12px">{{ DIV_INFO[div].tagline }}</h1>
+  <p>Kocaeli ve İstanbul'dayız. Ne yapmak istediğinizi bize anlatın, keşfe biz gelelim.</p>
+  <a class="btn" href="#teklif">Ücretsiz keşif iste</a>
+</div></div>
+<section class="tint"><div class="wrap">
+  <h2>Neler yapıyoruz?</h2>
+  <ul class="tick">{% for it in DIV_INFO[div]['items'] %}<li>{{ it }}</li>{% endfor %}</ul>
+  <h3 style="margin:26px 0 12px">Çalışma bölümleri</h3>
+  <div class="grid">{% for c in cats %}<div class="card">{% if c.cover %}<a href="/hizmet/{{ c.slug }}" tabindex="-1" aria-hidden="true"><img class="cat-cover" src="{{ c.cover }}" alt="" loading="lazy" decoding="async"></a>{% endif %}<a class="cat" href="/hizmet/{{ c.slug }}">{{ c.name }} →</a></div>{% endfor %}</div>
+</div></section>
+<section><div class="wrap">
+  <h2>Çalışmalarımız</h2>
+  {% if recent %}{% with items=recent %}{% include "_media.html" %}{% endwith %}
+  {% else %}<p class="empty">Bu alandaki işlerimizi hazırlıyoruz, çok yakında burada olacak.</p>{% endif %}
+</div></section>
+{% set next_page = '/' %}{% include "_quote.html" %}
+{% endblock %}

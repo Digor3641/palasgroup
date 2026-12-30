@@ -1,0 +1,22 @@
+# alanadiniz.com yerine kendi alan adınızı yazın. Caddy HTTPS sertifikasını kendisi alır ve yeniler.
+alanadiniz.com, www.alanadiniz.com {
+    encode gzip
+
+    # Önce/sonra formu video yükler (VIDEO_MAX_MB, varsayılan 150 MB, bir sette birden fazla video olabilir).
+    # Eskiden her yere 12MB sınırı vardı ve canlıda video yüklemeleri "413" ile reddediliyordu.
+    # Site görselleri (fotoğraf yükleme) de aynı yoldan geçer. Bu yollara özel büyük sınır; uygulama kendi içinde dosya başına sınırı zaten uyguluyor.
+    handle /admin/onceki-sonraki /admin/site-gorselleri/* /admin/ana-sayfa/* {
+        request_body {
+            max_size 600MB
+        }
+        reverse_proxy 127.0.0.1:8000
+    }
+
+    # Diğer her yer (iletişim formu dahil) küçük kalır
+    handle {
+        request_body {
+            max_size 12MB
+        }
+        reverse_proxy 127.0.0.1:8000
+    }
+}

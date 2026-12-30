@@ -1,0 +1,28 @@
+{% extends "admin_base.html" %}
+{% block title %}Yönetim raporları{% endblock %}
+{% block content %}
+<h2>Yönetim raporları</h2>
+<form class="filters" method="get"><input type="number" name="yil" value="{{ year }}" min="2020" max="2100" style="width:110px" aria-label="Yıl"><button class="btn" type="submit" style="padding:8px 16px">Göster</button>
+  <a class="btn alt" href="/admin/raporlar/hareketler.csv?yil={{ year }}">Excel için CSV indir</a>
+  <button class="btn alt" type="button" onclick="window.print()">Yazdır</button></form>
+<p class="empty" style="font-size:.85rem">Tutarlar KDV'li mi KDV'siz mi girildiyse öyle toplanır. Tutarlı olmak için hepsini aynı şekilde gir.</p>
+<div class="kpis">
+  <div class="kpi"><small>{{ year }} gelir</small><b class="up">{{ tot_inc|tl }}</b></div>
+  <div class="kpi"><small>{{ year }} gider</small><b class="down">{{ tot_exp|tl }}</b></div>
+  <div class="kpi"><small>Net</small><b class="{{ 'up' if tot_inc >= tot_exp else 'down' }}">{{ (tot_inc - tot_exp)|tl }}</b></div>
+  <div class="kpi"><small>Vadesi geçen tahsilat</small><b class="{{ 'down' if over_n else 'flat' }}">{{ over_sum|tl }}</b><em class="flat">{{ over_n }} taksit</em></div>
+</div>
+<div class="grid2">
+  <div class="pnl"><h3>Aylara göre</h3><table class="mini"><tr><td></td><td>Gelir</td><td>Gider</td><td>Net</td></tr>
+    {% for m, v in monthly.items() %}<tr><td>{{ m[5:] }}</td><td>{{ v.inc|tl }}</td><td>{{ v.exp|tl }}</td><td class="{{ 'pos' if v.inc >= v.exp else 'neg' }}">{{ (v.inc - v.exp)|tl }}</td></tr>{% endfor %}</table></div>
+  <div class="pnl"><h3>Bölümlere göre</h3><table class="mini"><tr><td></td><td>Gelir</td><td>Gider</td><td>Net</td></tr>
+    {% for d in div %}<tr><td>{{ d.name }}</td><td>{{ d.inc|tl }}</td><td>{{ d.exp|tl }}</td><td class="{{ 'pos' if d.inc >= d.exp else 'neg' }}">{{ (d.inc - d.exp)|tl }}</td></tr>{% endfor %}</table>
+    <h3 style="margin:16px 0 8px">Giderler kategoriye göre</h3>
+    {% if cats %}<table class="mini">{% for c in cats %}<tr><td>{{ c.category }}</td><td>{{ c.s|tl }}</td></tr>{% endfor %}</table>{% else %}<p class="empty">Gider yok.</p>{% endif %}</div>
+</div>
+<div class="pnl" style="margin-top:14px"><h3>Proje kârlılığı (tüm zamanlar)</h3>
+  {% if projs %}<div class="scroll"><table class="mini"><tr><td>Proje</td><td>Durum</td><td>Teklif</td><td>Gelir</td><td>Gider</td><td>Kâr</td><td>Marj</td><td>Bekleyen tahsilat</td></tr>
+  {% for p in projs %}<tr><td><a href="/admin/projeler/{{ p.id }}">{{ p.name }}</a></td><td>{{ p.status }}</td><td>{{ p.quoted|tl }}</td><td>{{ p.inc|tl }}</td><td>{{ p.exp|tl }}</td>
+    <td class="{{ 'pos' if p.profit >= 0 else 'neg' }}">{{ p.profit|tl }}</td><td>{{ ('%' ~ p.margin) if p.margin is not none else '-' }}</td><td>{{ p.pending|tl if p.pending else '-' }}</td></tr>{% endfor %}</table></div>
+  {% else %}<p class="empty">Henüz proje yok.</p>{% endif %}</div>
+{% endblock %}

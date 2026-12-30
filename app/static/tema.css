@@ -1,0 +1,60 @@
+/* PALAS ortak tema: tüm herkese açık sayfalar bu dosyadan beslenir (en son yüklenir).
+   Renk, yazı ve aralık kararları BURADA. Başka dosyada ayrı renk/yazı tanımlama.
+   Renkler:  lacivert #193629 (ana) · altın #c8a96a (vurgu) · metin #224535 · soluk metin #5d756a · zemin #f9f8f4 · beyaz kart · çizgi #eeebe2
+   Yazı:     tek aile (sistem sans). Başlıklar 800 kalınlık, metin 400. */
+:root{
+  --pn:#193629;--pn2:#234b39;--pg:#c8a96a;--pg-d:#a88a4c;--pg-soft:#f0e8d3;
+  --ink:#224535;--muted:#5d756a;--bg:#f9f8f4;--soft:#f6f3ec;--line:#eeebe2;--pline:#eeebe2;--cream:#f9f8f4;
+  --accent:#c8a96a;--acc:#c8a96a;--navy:#193629;--navy2:#234b39;
+  --r:16px;--shadow:0 1px 2px rgba(25,54,41,.06),0 14px 30px -18px rgba(25,54,41,.35);
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--serif:var(--sans);
+}
+body{font-family:var(--sans);font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg)}
+h1,h2,h3,h4,.story h1,.story h2,.story h3{font-family:var(--sans);font-weight:800;letter-spacing:-.022em;line-height:1.15;color:var(--pn)}
+.story h1,.story h2,.story h3,.sl-copy h2,.tile b,.hero h1,.hero h2{color:#fff}
+h1{font-size:clamp(2rem,4vw,2.9rem)}
+h2{font-size:clamp(1.55rem,2.8vw,2.1rem);margin-bottom:18px}
+h3{font-size:1.2rem}
+p{max-width:46em}
+.page-lead,.empty{color:var(--muted)}
+/* bölüm ritmi: hepsi aynı boşluk, zemin sadece iki ton */
+section{padding:56px 0}
+.portal,.trust,.stats,.popular,.refwork{padding-top:0;padding-bottom:0}
+.portal{padding:22px 0 8px}
+.popular{padding:44px 0 48px;background:#fbf8f0}
+.refwork{padding:44px 0 48px;background:var(--bg)}
+.tint{background:var(--soft)}
+/* düğmeler: iki tür */
+.btn,button.btn,.btn.gold{background:var(--pg);color:var(--pn);border:0;border-radius:999px;padding:12px 26px;font:700 .98rem/1.2 var(--sans);text-decoration:none;box-shadow:none;transition:background .15s,transform .15s}
+.btn:hover,.btn.gold:hover{background:#d8bd85;color:var(--pn);transform:translateY(-1px);box-shadow:none}
+.btn.alt{background:transparent;color:var(--pn);border:2px solid var(--pn);padding:10px 24px}
+.btn.alt:hover{background:var(--pn);color:#fff;transform:none}
+.story .btn.alt,.hero .btn.alt,.sl .btn.alt,.foot .btn.alt{color:#fff;border-color:#fff}
+.story .btn.alt:hover,.hero .btn.alt:hover{background:#fbf8f0;color:var(--pn)}
+.pcard .btn{background:#fbf8f0;border:2px solid var(--pg);padding:7px 16px;font-size:.85rem}
+.pcard .btn:hover{background:var(--pg)}
+/* kartlar */
+.card,.pbox,.pcard,.person-card,.values>*,.quote-grid>*{border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow);background:#fbf8f0}
+.hero{background:var(--pn)}
+/* üst başlık ve footer */
+header.hd{background:#fbf8f0}
+.hd-logo small{color:#6b5526}
+footer{background:var(--pn);color:#ece7d8}
+.foot strong{font-family:var(--sans);font-weight:800;letter-spacing:.04em}
+.foot a{color:#fff}
+/* bağlantılar ve odak */
+a{color:inherit}
+main a:not(.btn):not(.card):hover{color:#6b5526}
+:focus-visible{outline:3px solid var(--pg);outline-offset:3px}
+::selection{background:#eadfc2;color:var(--pn)}
+/* küçük yazı: tek ölçü */
+small,.meta{font-size:.875rem}
+/* eski serif kalıntıları */
+a.cat,.person-card b,.values b,.tile b,.sl-copy h2,.pcard h3{font-family:var(--sans)}
+.tile b{font-weight:800}
+/* kaydırma sahneleri aynı lacivert */
+.story{background:var(--navy)}
+.s-steel .stage{background:linear-gradient(180deg,var(--navy),var(--navy2))}
+.s-paint .stage{background:linear-gradient(180deg,var(--navy2),#1c3c2d)}
+.s-flow .stage{background:linear-gradient(180deg,#1c3c2d,var(--navy))}
+@media(max-width:860px){section{padding:40px 0}.popular,.refwork{padding:32px 0}body{font-size:16.5px}}

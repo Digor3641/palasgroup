@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section><div class="wrap" style="max-width:760px">
+<h2>TikTok bağlantısı</h2>
+{% if code %}<p>Yetkilendirme kodu (kimseyle paylaşmayın):</p>
+<textarea readonly rows="5" style="width:100%">{{ code }}</textarea>
+{% else %}<p>Yetkilendirme kodu bulunamadı.</p>{% endif %}
+</div></section>
+{% endblock %}

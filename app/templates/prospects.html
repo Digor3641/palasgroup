@@ -1,0 +1,52 @@
+{% extends "admin_base.html" %}
+{% block title %}Potansiyel müşteriler{% endblock %}
+{% block content %}
+<h2>Potansiyel müşteriler</h2>
+<p class="empty">Henüz sizinle iletişime geçmemiş firmaların takip listesi (fabrika, depo, site yönetimi...). Bilgileri firmaların kamuya açık kaynaklarından (web sitesi, OSB firma listeleri, işletme profilleri) kendin toplarsın. Sistem kendiliğinden mesaj göndermez ve site taramaz. Arama ve iletişim sende kalır.</p>
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="Firma, ilçe veya sektör ara" style="max-width:280px" aria-label="Ara">
+  <select name="status" aria-label="Durum"><option value="">Tüm durumlar</option>{% for s in statuses %}<option{% if s == f_status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn" type="submit" style="padding:8px 16px">Filtrele</button>
+</form>
+{% if rows %}<div class="scroll"><table>
+  <tr><th>Firma</th><th>Sektör / ilçe</th><th>Telefon</th><th>Durum ve takip</th><th>Not</th><th></th></tr>
+  {% for p in rows %}<tr>
+    <td><b>{{ p.company }}</b>{% if p.website %}<br><small class="empty">{{ p.website }}</small>{% endif %}</td>
+    <td>{{ p.sector }}<br><small class="empty">{{ p.district }}</small></td>
+    <td>{% if p.phone %}<a href="tel:{{ p.phone }}">{{ p.phone }}</a>{% else %}-{% endif %}</td>
+    <td><form method="post" action="/admin/potansiyel/{{ p.id }}/durum" style="display:grid;gap:6px;min-width:190px">
+      <select name="status" aria-label="Durum">{% for s in statuses %}<option{% if s == p.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      <input type="date" name="next_contact" value="{{ p.next_contact }}" aria-label="Sonraki arama tarihi">
+      <input name="note" placeholder="Yeni not (opsiyonel)" maxlength="300">
+      <button class="btn" type="submit" style="padding:6px 12px">Kaydet</button></form></td>
+    <td style="white-space:pre-line;max-width:260px">{{ p.note }}</td>
+    <td>{% if p.status != 'talebe çevrildi' %}<form method="post" action="/admin/potansiyel/{{ p.id }}/talebe-cevir" style="display:grid;gap:6px">
+      <select name="service" aria-label="Hizmet">{% for c in cats %}<option>{{ c.name }}</option>{% endfor %}</select>
+      <button class="btn alt" type="submit" style="padding:6px 12px">Talebe çevir</button></form>
+      {% elif p.lead_id %}<a href="/admin/talepler/{{ p.lead_id }}">Talebi aç</a>{% endif %}
+      {% if role == 'admin' %}<form method="post" action="/admin/potansiyel/{{ p.id }}/sil" onsubmit="return confirm('Silinsin mi?')" style="margin-top:6px"><button class="btn danger" type="submit">Sil</button></form>{% endif %}</td>
+  </tr>{% endfor %}
+</table></div>{% else %}<p class="empty">Liste boş. Aşağıdan firma ekle ya da CSV yükle.</p>{% endif %}
+
+<div class="grid2" style="margin-top:26px">
+  <div class="pnl"><h3>Firma ekle</h3>
+    <form class="stack" method="post" action="/admin/potansiyel/yeni">
+      <label>Firma adı <input name="company" required maxlength="150"></label>
+      <label>Sektör <input name="sector" list="sectors" maxlength="60"></label>
+      <datalist id="sectors">{% for s in sectors %}<option value="{{ s }}">{% endfor %}</datalist>
+      <label>İlçe / bölge <input name="district" maxlength="80" placeholder="Örn. Gebze OSB"></label>
+      <label>Telefon (firma santrali) <input name="phone" type="tel" maxlength="30"></label>
+      <label>Web sitesi <input name="website" maxlength="150"></label>
+      <label>Bilgi kaynağı <input name="info_source" maxlength="150" placeholder="Örn. OSB firma listesi"></label>
+      <label>Not <input name="note" maxlength="500"></label>
+      <button class="btn" type="submit">Ekle</button>
+    </form>
+    <p class="empty" style="font-size:.8rem;margin-top:8px">Kişi adı gibi bireysel veri girmemeye çalış, firma bilgisi yeterli. Bireysel veri girersen KVKK kapsamına girer.</p></div>
+  <div class="pnl"><h3>CSV ile toplu yükle</h3>
+    <form class="stack" method="post" action="/admin/potansiyel/yukle" enctype="multipart/form-data">
+      <label>CSV dosyası (en fazla 500 satır) <input type="file" name="file" accept=".csv,text/csv" required></label>
+      <button class="btn" type="submit">Yükle</button>
+    </form>
+    <p class="empty" style="font-size:.85rem;margin-top:8px">İlk satır başlık olmalı. Tanınan başlıklar: firma, sektor, ilce, telefon, web, not, kaynak. Excel'den "CSV (virgülle ayrılmış)" olarak kaydet. Aynı firma ve telefon tekrar eklenmez.</p></div>
+</div>
+{% endblock %}

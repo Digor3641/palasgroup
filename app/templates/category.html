@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ cat.name }} | PALAS GROUP - Kocaeli ve İstanbul{% endblock %}
+{% block desc %}{{ cat.name }} işleri: Kocaeli ve İstanbul'da yaptığımız çalışmalar, önce ve sonra fotoğrafları. Ücretsiz keşif için PALAS GROUP.{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h1>{{ cat.name }}</h1>
+  {% if showcases %}{% include "_showcase.html" %}{% endif %}
+  {% if items %}{% include "_media.html" %}
+  {% elif not showcases %}<p class="empty">Bu bölüme yaptığımız işleri çok yakında ekleyeceğiz.</p>{% endif %}
+  <p style="margin-top:28px"><a class="btn" href="/#teklif">Bu iş için keşif iste</a></p>
+</div></section>
+{% endblock %}

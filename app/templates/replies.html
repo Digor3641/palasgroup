@@ -1,0 +1,39 @@
+{% extends "admin_base.html" %}
+{% block title %}Yorum botu{% endblock %}
+{% block content %}
+<h2>Yorum botu: ciddi alıcılara cevap</h2>
+<p class="empty">Paylaşılan videoların altındaki yorumlar taranır. Fiyat, teklif, keşif gibi şeyler soran kişilere <b>senin yazdığın şablon</b> gönderilir ve bu kişi <b>Bildirimler</b> sayfasına düşer. Bot kendiliğinden fiyat uydurmaz, sadece aşağıdaki metni yollar. Yorum cevabı şu an YouTube, Instagram ve Facebook'ta çalışır (TikTok ve X için API yorum okuma izni vermiyor veya ücretli).</p>
+
+<div class="grid" style="margin:12px 0 18px">
+  <div class="pnl"><h3>Durum</h3>
+    <p>Otomatik cevap: <span class="pill {{ 'ok-p' if stat.auto else 'wait-p' }}">{{ 'açık' if stat.auto else 'kapalı (AUTO_REPLY=0)' }}</span></p>
+    <p>Bugünkü cevap: <b>{{ stat.used }}/{{ stat.cap }}</b> · tarama: her {{ stat.poll }} dk</p>
+    <p>Cevap yapay zekâsı (ayrı model): <span class="pill {{ 'ok-p' if stat.llm else '' }}">{{ 'hazır' if stat.llm else 'kapalı, kelime kuralları' }}</span>
+      {% if stat.llm %}<small class="empty"> bugün {{ stat.llm_used }} çağrı</small>{% endif %}</p>
+    {% if stat.llm_err %}<p class="empty" style="font-size:.85rem">Son hata: {{ stat.llm_err }}</p>{% endif %}
+    <form method="post" action="/admin/yorumlar/tara"><button class="btn alt" type="submit" style="padding:5px 14px">Yorumları şimdi tara</button></form>
+  </div>
+  <div class="pnl"><h3>Şablonda kullanabileceğin etiketler</h3>
+    <p><code>{isim}</code> yorum yazanın adı · <code>{kategori}</code> hizmet adı · <code>{telefon}</code> firma telefonu · <code>{whatsapp}</code> WhatsApp bağlantısı</p>
+    <p class="empty" style="font-size:.85rem">Kategoriye özel şablon boşsa "genel şablon" kullanılır. Fiyatı sen yazarsın; örn. "Boya badana m² başına ... ₺'den başlar" gibi. Yanlış/eski fiyat yazmamaya dikkat et.</p>
+  </div>
+</div>
+
+<form method="post" action="/admin/yorumlar/sablon" class="pnl" style="margin-bottom:20px">
+  <h3>Cevap şablonları</h3>
+  <label><b>Genel şablon</b> (kategoriye özel şablon yoksa bu kullanılır)
+    <textarea name="t_default" maxlength="900">{{ default_tpl }}</textarea></label>
+  {% for c in cats %}<label style="display:block;margin-top:12px"><b>{{ c.name }}</b> <small class="empty">({{ DIVISIONS[c.division] }})</small>
+    <textarea name="t_{{ c.id }}" maxlength="900" placeholder="Boş bırakırsan genel şablon kullanılır">{{ tpl.get('cat:' ~ c.id, '') }}</textarea></label>{% endfor %}
+  <p style="margin-top:12px"><button class="btn" type="submit">Şablonları kaydet</button></p>
+</form>
+
+<h3 style="margin:10px 0 8px">Son yorumlar</h3>
+{% if comments %}<div class="scroll"><table class="mini">
+  <tr><td><b>Platform</b></td><td><b>Kişi</b></td><td><b>Yorum</b></td><td><b>Sonuç</b></td></tr>
+  {% for c in comments %}<tr><td>{{ c.platform }}<br><small class="empty">{{ c.created[5:16] }}</small></td><td>{{ c.author }}</td><td>{{ c.body }}</td>
+    <td>{% if c.intent == 'alıcı' %}<span class="pill {{ 'ok-p' if c.replied else 'wait-p' }}">alıcı · {{ 'cevaplandı' if c.replied else 'cevap yok' }}</span>
+      {% if c.error %}<div class="empty" style="font-size:.78rem">{{ c.error }}</div>{% endif %}
+      {% else %}<span class="pill">diğer</span>{% endif %}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="empty">Henüz taranmış yorum yok.</p>{% endif %}
+{% endblock %}

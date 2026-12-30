@@ -1,0 +1,62 @@
+{
+ "slides": [
+  {
+   "title": "Fabrika çatı, çelik konstrüksiyon ve bakım işlerinizi baştan sona biz yaparız",
+   "badge": "PALAS INDUSTRIAL",
+   "subtitle": "Ücretsiz keşif, yazılı net fiyat. İstanbul ve Kocaeli.",
+   "button": "Detayları İncele",
+   "link": "/industrial",
+   "file": "_site/slides/1798061251449-523a.jpg",
+   "alt": "Çatı çelik konstrüksiyon montajı",
+   "id": "d995e5f5",
+   "on": true
+  },
+  {
+   "title": "Ev ve iş yerinizi boya, tadilat ve dekorasyonla yeniliyoruz",
+   "badge": "PALAS LIVING",
+   "subtitle": "Ücretsiz keşif, yazılı net fiyat. İstanbul ve Kocaeli.",
+   "button": "Detayları İncele",
+   "link": "/living",
+   "file": "_site/slides/1798061251450-d0b7.jpg",
+   "alt": "Dış cephe boya uygulaması",
+   "id": "32756e3c",
+   "on": true
+  }
+ ],
+ "cards": [
+  {
+   "title": "Çelik Konstrüksiyon",
+   "subtitle": "Fabrika, depo ve hangar yapıları",
+   "button": "Detaylı Bilgi",
+   "link": "/hizmet/celik-konstruksiyon",
+   "file": "_site/cards/1798061251450-afc7.jpg",
+   "alt": "Çatı çelik konstrüksiyon montajı",
+   "id": "ff199711",
+   "on": true
+  },
+  {
+   "title": "Fabrika Çatı Sistemleri",
+   "subtitle": "Çatı bakım, onarım ve montaj",
+   "button": "Detaylı Bilgi",
+   "link": "/hizmet/fabrika-cati-sistemleri",
+   "file": "_site/cards/1798061251451-2c83.jpg",
+   "alt": "Çatı çelik konstrüksiyon montajı",
+   "id": "d253a244",
+   "on": true
+  },
+  {
+   "title": "Boya ve Dekorasyon",
+   "subtitle": "İç ve dış cephe boya, dekoratif uygulamalar",
+   "button": "Detaylı Bilgi",
+   "link": "/hizmet/boya-badana",
+   "file": "_site/cards/1798061251451-30f5.jpg",
+   "alt": "Dış cephe boya uygulaması",
+   "id": "50fd60ba",
+   "on": true
+  }
+ ],
+ "campaigns": [],
+ "seeded": 1,
+ "stats": [],
+ "refs": []
+}

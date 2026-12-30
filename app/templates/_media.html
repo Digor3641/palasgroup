@@ -1,0 +1,9 @@
+<div class="grid">
+{% for m in items %}
+  <div class="card">
+    {% if m.kind == 'image' %}<img src="{{ m.url }}" alt="{{ m.title or 'Çalışma fotoğrafı' }}" loading="lazy">
+    {% else %}<iframe src="https://www.youtube-nocookie.com/embed/{{ m.url }}" title="{{ m.title or 'Çalışma videosu' }}" loading="lazy" allowfullscreen></iframe>{% endif %}
+    {% if m.title or m.description %}<div class="pad">{% if m.title %}<h3>{{ m.title }}</h3>{% endif %}{% if m.description %}<p>{{ m.description }}</p>{% endif %}</div>{% endif %}
+  </div>
+{% endfor %}
+</div>

@@ -1,0 +1,39 @@
+{% extends "admin_base.html" %}
+{% block title %}Talep #{{ lead.id }}{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <p><a href="/admin/talepler">← Tüm talepler</a></p>
+  <h2>{{ lead.name }} <span class="badge {{ 'ind' if lead.division == 'industrial' }}">{{ DIVISIONS[lead.division] }}</span></h2>
+  <p><a href="tel:{{ lead.phone }}">{{ lead.phone }}</a> · {{ lead.service }}{% if lead.district %} · {{ lead.district }}{% endif %} · Kaynak: {{ lead.source }} · {{ lead.created[:16] }}</p>
+  <p style="margin-top:6px">Kampanya izni: {% if lead.marketing_ok %}<strong class="pos">var</strong> ({{ lead.consent_at }}){% else %}<strong>yok</strong> (sadece teklif için iletişim){% endif %}</p>
+  {% if lead.message %}<p style="margin-top:10px"><strong>Müşteri notu:</strong> {{ lead.message }}</p>{% endif %}
+
+  <h3 style="margin:26px 0 10px">Durum ve takip</h3>
+  <form class="row" method="post" action="/admin/talepler/{{ lead.id }}/durum">
+    <select name="status" style="width:auto" aria-label="Durum">{% for s in statuses %}<option{% if s == lead.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400">Takip tarihi <input type="date" name="followup" value="{{ lead.followup }}" style="width:auto"></label>
+    <button class="btn" type="submit">Kaydet</button>
+  </form>
+
+  <h3 style="margin:26px 0 10px">Teklif</h3>
+  {% if quotes %}<ul class="tick">{% for q in quotes %}<li>{{ q.title }} · {{ q.amount|tl }} · {{ q.status }}</li>{% endfor %}</ul>{% endif %}
+  <form class="stack" method="post" action="/admin/teklifler/yeni">
+    <input type="hidden" name="lead_id" value="{{ lead.id }}">
+    <label>Teklif başlığı <input name="title" required maxlength="120" placeholder="Örn. 3+1 daire boya badana"></label>
+    <label>Tutar (₺) <input name="amount" required inputmode="decimal" placeholder="Örn. 45.000"></label>
+    <label>Not <input name="note" maxlength="500"></label>
+    <button class="btn" type="submit">Taslak teklif kaydet</button>
+  </form>
+
+  <h3 style="margin:26px 0 10px">İletişim geçmişi</h3>
+  <form class="stack" method="post" action="/admin/talepler/{{ lead.id }}/not" style="margin-bottom:16px">
+    <label>Yeni not (aradım, teklif verdim, ne dedi...) <textarea name="note" rows="2" maxlength="1000" required></textarea></label>
+    <button class="btn" type="submit">Not ekle</button>
+  </form>
+  {% if notes %}<ul class="notes">{% for n in notes %}<li>{{ n.note }}<br><small>{{ n.author }} · {{ n.created[:16] }}</small></li>{% endfor %}</ul>
+  {% else %}<p class="empty">Henüz not yok.</p>{% endif %}
+
+  {% if others %}<h3 style="margin:26px 0 10px">Bu müşterinin diğer talepleri</h3>
+  <ul class="tick">{% for o in others %}<li><a href="/admin/talepler/{{ o.id }}">{{ o.created[:10] }} · {{ o.service }} · {{ o.status }}</a></li>{% endfor %}</ul>{% endif %}
+</div></section>
+{% endblock %}

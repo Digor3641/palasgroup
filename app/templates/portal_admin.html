@@ -1,0 +1,65 @@
+{% extends "admin_base.html" %}
+{% block title %}Ana sayfa yönetimi{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>Ana sayfa yönetimi</h2>
+  <p>Ana sayfadaki <b>slaytı</b>, <b>"Popüler Hizmetlerimiz"</b> kartlarını ve <b>kampanyaları</b> buradan yönetirsin: ekle, düzenle, sırala, gizle, sil.
+     Yaptığın değişiklik hemen sitede görünür. Fotoğraf için <b>kendi işlerinin yatay fotoğraflarını</b> kullan.</p>
+  <p class="empty">{% if has_pil %}Fotoğraflar otomatik küçültülür, doğru yöne çevrilir ve konum bilgisi silinir. En fazla {{ max_mb }} MB.{% else %}Fotoğraf en fazla {{ max_mb }} MB olabilir.{% endif %}
+     Bağlantı olarak sitenin içinden bir adres (<code>/industrial</code>, <code>/hizmet/celik-konstruksiyon</code>, <code>/iletisim?tur=teklif#teklif</code>) ya da <code>https://</code> ile başlayan tam adres yazabilirsin.
+     Diğer sayfaların fotoğrafları için <a href="/admin/site-gorselleri">Site görselleri</a>.</p>
+
+  {% for g in groups %}
+  <div class="adm-cat" id="{{ g.key }}" style="margin-top:26px">
+    <div class="row" style="justify-content:space-between">
+      <strong>{{ g.title }}</strong><span class="badge">{{ g['items']|length }} / {{ g.limit }}</span>
+    </div>
+    <p style="margin:6px 0 12px;color:var(--muted)">{{ g.hint }}</p>
+
+    {% for it in g['items'] %}
+    <form method="post" action="/admin/ana-sayfa/{{ g.key }}/{{ it.id }}/kaydet" enctype="multipart/form-data" class="card" style="margin-bottom:14px;{{ 'opacity:.6' if not it.on }}">
+      <div class="pad row" style="align-items:flex-start;gap:16px">
+        <div style="width:190px;flex:none">
+          {% if it.url %}<img src="{{ it.url }}" alt="{{ it.alt }}" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px" loading="lazy">
+          {% else %}<div class="empty" style="aspect-ratio:16/10;display:grid;place-items:center;border:1px dashed #aab;border-radius:8px">Fotoğraf yok</div>{% endif %}
+          <label style="font-size:.85rem">{{ 'Fotoğrafı değiştir' if it.url else 'Fotoğraf ekle' }}<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+        </div>
+        <div class="stack" style="flex:1;min-width:240px">
+          {% if g.key == 'slides' %}<label>Üst küçük yazı <input name="badge" value="{{ it.badge }}" maxlength="160" placeholder="Örn. PALAS INDUSTRIAL"></label>{% else %}<input type="hidden" name="badge" value="{{ it.badge }}">{% endif %}
+          <label>Başlık <input name="title" value="{{ it.title }}" maxlength="160" required></label>
+          <label>Alt yazı <input name="subtitle" value="{{ it.subtitle }}" maxlength="300"></label>
+          <div class="row"><label style="flex:1">Düğme yazısı <input name="button" value="{{ it.button }}" maxlength="160" placeholder="Detayları İncele"></label>
+          <label style="flex:2">Bağlantı <input name="link" value="{{ it.link }}" maxlength="300" placeholder="/industrial"></label></div>
+          <div class="row">
+            <button class="btn" type="submit">Kaydet</button>
+            {% if it.on %}<span class="badge">Sitede görünüyor</span>{% else %}<span class="badge">Gizli</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </form>
+    <div class="row" style="margin:-6px 0 18px 4px">
+      {% for act, lbl in [('yukari','↑ Öne'),('asagi','↓ Sona')] %}
+      <form method="post" action="/admin/ana-sayfa/{{ g.key }}/{{ it.id }}/{{ act }}"><button class="btn alt" style="padding:5px 12px;font-size:.85rem">{{ lbl }}</button></form>
+      {% endfor %}
+      <form method="post" action="/admin/ana-sayfa/{{ g.key }}/{{ it.id }}/ac-kapat"><button class="btn alt" style="padding:5px 12px;font-size:.85rem">{{ 'Gizle' if it.on else 'Göster' }}</button></form>
+      {% if it.url %}<form method="post" action="/admin/ana-sayfa/{{ g.key }}/{{ it.id }}/foto-sil" onsubmit="return confirm('Sadece fotoğraf silinsin mi?')"><button class="btn alt" style="padding:5px 12px;font-size:.85rem">Fotoğrafı sil</button></form>{% endif %}
+      <form method="post" action="/admin/ana-sayfa/{{ g.key }}/{{ it.id }}/sil" onsubmit="return confirm('Bu kayıt tamamen silinsin mi?')"><button class="btn danger" style="padding:5px 12px;font-size:.85rem">Sil</button></form>
+    </div>
+    {% else %}<p class="empty">Henüz kayıt yok.</p>{% endfor %}
+
+    {% if g['items']|length < g.limit %}
+    <details style="margin-top:8px"><summary><b>+ Yeni ekle</b></summary>
+      <form method="post" action="/admin/ana-sayfa/{{ g.key }}/ekle" enctype="multipart/form-data" class="stack card" style="padding:16px;margin-top:10px">
+        {% if g.key == 'slides' %}<label>Üst küçük yazı <input name="badge" maxlength="160" placeholder="Örn. PALAS LIVING"></label>{% endif %}
+        <label>Başlık <input name="title" maxlength="160" required></label>
+        <label>Alt yazı <input name="subtitle" maxlength="300"></label>
+        <div class="row"><label style="flex:1">Düğme yazısı <input name="button" maxlength="160" placeholder="{{ 'Detaylı Bilgi' if g.key != 'slides' else 'Detayları İncele' }}"></label>
+        <label style="flex:2">Bağlantı <input name="link" maxlength="300" placeholder="/hizmet/..."></label></div>
+        <label>Fotoğraf <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+        <button class="btn" type="submit">Ekle</button>
+      </form>
+    </details>{% endif %}
+  </div>
+  {% endfor %}
+</div></section>
+{% endblock %}

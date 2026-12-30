@@ -1,0 +1,53 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <p><a href="/admin/projeler">← Projeler</a></p>
+  <h2>{{ p.name }} <span class="badge {{ 'ind' if p.division == 'industrial' }}">{{ DIVISIONS[p.division] }}</span></h2>
+  <p>{% if p.customer %}Müşteri: {{ p.customer }} · {% endif %}Teklif tutarı: {{ p.quoted|tl }}</p>
+  <div class="stats">
+    <div class="stat"><b class="pos">{{ inc|tl }}</b><span>gelir (tahsilat)</span></div>
+    <div class="stat"><b class="neg">{{ exp|tl }}</b><span>gider</span></div>
+    <div class="stat"><b class="{{ 'pos' if inc >= exp else 'neg' }}">{{ (inc - exp)|tl }}</b><span>kâr / zarar</span></div>
+    {% if p.quoted %}<div class="stat"><b>{{ (p.quoted - inc)|tl }}</b><span>kalan tahsilat (teklif − gelir)</span></div>{% endif %}
+  </div>
+  <form class="row" method="post" action="/admin/projeler/{{ p.id }}/durum">
+    <select name="status" style="width:auto" aria-label="Durum">{% for s in p_statuses %}<option{% if s == p.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:400">İlerleme %<input type="number" name="progress" min="0" max="100" value="{{ p.progress }}" style="width:90px"></label>
+    <button class="btn" type="submit">Kaydet</button>
+  </form>
+  {% if has_plan %}<h3 style="margin:26px 0 10px">Tahmini ve gerçekleşen maliyet</h3>
+  <div class="scroll"><table><tr><th>Kalem</th><th>Teklifteki tahmini maliyet</th><th>Gerçekleşen gider</th><th>Fark</th></tr>
+    {% for c in compare %}<tr><td>{{ c.kind }}</td><td>{{ c.plan|tl }}</td><td>{{ c.actual|tl }}</td><td class="{{ 'neg' if c.diff > 0 else 'pos' }}">{{ c.diff|tl }}</td></tr>{% endfor %}
+  </table></div><p class="empty" style="font-size:.85rem">Fark pozitifse gider tahmini aştı. "diğer" kalemi malzeme ve işçilik dışındaki tüm giderleri içerir.</p>{% endif %}
+
+  <h3 style="margin:26px 0 10px">Ödeme planı (tahsilat)</h3>
+  <p class="empty">Tahsil edilen: <b class="pos">{{ paid|tl }}</b> · Bekleyen: <b>{{ pending|tl }}</b></p>
+  {% if inst %}<div class="scroll"><table><tr><th>Vade</th><th>Taksit</th><th>Tutar</th><th>Durum</th><th></th></tr>
+    {% for i in inst %}<tr><td>{{ i.due_date }}</td><td>{{ i.title }}</td><td>{{ i.amount|tl }}</td>
+      <td>{% if i.paid_tx_id %}<span class="pos">tahsil edildi ({{ i.paid_date }})</span>{% elif i.due_date < today %}<span class="neg"><b>vadesi geçti</b></span>{% else %}bekliyor{% endif %}</td>
+      <td class="row">{% if not i.paid_tx_id %}<form method="post" action="/admin/taksit/{{ i.id }}/ode" onsubmit="return confirm('Tahsil edildi olarak işaretlensin mi? Gelir kaydı otomatik oluşur.')"><button class="btn" type="submit" style="padding:6px 12px">Tahsil edildi</button></form>
+        <form method="post" action="/admin/taksit/{{ i.id }}/sil"><button class="btn danger" type="submit">Sil</button></form>{% endif %}</td></tr>{% endfor %}
+  </table></div>{% endif %}
+  <div class="grid2" style="margin-top:14px">
+    <div class="pnl"><h3>Taksit ekle</h3><form class="stack" method="post" action="/admin/projeler/{{ p.id }}/taksit">
+      <label>Başlık <input name="title" placeholder="Örn. Avans" maxlength="100"></label>
+      <label>Vade tarihi <input type="date" name="due_date" value="{{ today }}"></label>
+      <label>Tutar (₺) <input name="amount" inputmode="decimal"></label>
+      <button class="btn" type="submit">Ekle</button></form></div>
+    <div class="pnl"><h3>Teklif tutarını eşit taksitlere böl</h3><form class="stack" method="post" action="/admin/projeler/{{ p.id }}/taksit">
+      <label>Taksit sayısı (1-24) <input type="number" name="count" min="1" max="24"></label>
+      <label>İlk vade tarihi <input type="date" name="first_due" value="{{ today }}"></label>
+      <button class="btn" type="submit">Oluştur</button></form>
+      <p class="empty" style="font-size:.8rem;margin-top:8px">Teklif tutarı olan projeler için çalışır. Vadeler aylık, ayın 28'ini geçmez.</p></div>
+  </div>
+
+  <h3 style="margin:26px 0 10px">Gelir / gider ekle</h3>
+  {% include "_txform.html" %}
+  <h3 style="margin:26px 0 10px">Hareketler</h3>
+  {% if tx %}<div class="scroll"><table><tr><th>Tarih</th><th>Tür</th><th>Kategori</th><th>Tutar</th><th>Not</th><th></th></tr>
+    {% for t in tx %}<tr><td>{{ t.tx_date }}</td><td>{{ t.kind }}</td><td>{{ t.category }}</td><td>{{ t.amount|tl }}</td><td>{{ t.note }}</td>
+    <td><form method="post" action="/admin/finans/{{ t.id }}/sil" onsubmit="return confirm('Silinsin mi?')"><input type="hidden" name="back" value="/admin/projeler/{{ p.id }}"><button class="btn danger" type="submit">Sil</button></form></td></tr>{% endfor %}
+  </table></div>{% else %}<p class="empty">Henüz kayıt yok.</p>{% endif %}
+</div></section>
+{% endblock %}

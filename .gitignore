@@ -1,0 +1,12 @@
+.env
+*.db
+.venv/
+__pycache__/
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+# hazırlanan paylaşım videoları (geçici, otomatik silinir). Galeri (app/static/gallery) ise GitHub'a YÜKLENİR.
+app/static/renders/*
+!app/static/renders/.gitkeep
+
+# gizli ayarlar, GitHub'a yüklenmez
+*.env

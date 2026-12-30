@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}İletişim | PALAS GROUP{% endblock %}
+{% block desc %}PALAS GROUP iletişim: telefon, WhatsApp ve ücretsiz keşif talebi. Kocaeli ve İstanbul.{% endblock %}
+{% block content %}
+{% set groups = menu() %}
+<section><div class="wrap">
+  <h1>Bize ulaşın</h1>
+  <p class="page-lead">Bir sorunuz ya da keşif talebiniz mi var? Arayabilir, WhatsApp'tan yazabilir ya da aşağıdaki formu doldurabilirsiniz. Size en kısa sürede dönüyoruz.</p>
+  {% set ph = site_img('contact') %}{% if ph %}<figure class="wide-photo"><img src="{{ ph.url }}" alt="{{ ph.alt }}" decoding="async"></figure>{% endif %}
+  <div class="person-cards">
+    <a class="person-card" href="tel:+{{ WA }}"><small>TELEFON</small><b>{{ PHONE }}</b></a>
+    <a class="person-card" href="https://wa.me/{{ WA }}" target="_blank" rel="noopener"><small>WHATSAPP</small><b>Mesaj yazın</b></a>
+    <div class="person-card"><small>HİZMET BÖLGESİ</small><b>Kocaeli ve İstanbul</b></div>
+  </div>
+</div></section>
+{% set next_page = '/iletisim' %}{% include "_quote.html" %}
+{% endblock %}

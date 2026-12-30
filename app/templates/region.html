@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ region }} Çelik Konstrüksiyon, Fabrika Çatı, Boya ve Tadilat | PALAS GROUP{% endblock %}
+{% block desc %}{{ region }}'da çelik konstrüksiyon, fabrika çatı sistemleri, boya badana, tadilat ve dekorasyon. Ücretsiz keşif ve yazılı net fiyat için PALAS GROUP.{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h1 style="font-size:clamp(1.8rem,4vw,2.8rem)">{{ region }}'da çelik konstrüksiyon, çatı, boya ve tadilat</h1>
+  <p class="page-lead">PALAS GROUP olarak {{ region }}'da yerinde keşif yapıyor, yazılı ve net fiyat veriyoruz. Aşağıdan çalıştığımız alanlara bakabilir ya da doğrudan keşif isteyebilirsiniz.</p>
+  <p><a class="btn" href="/iletisim?tur=kesif#teklif">Ücretsiz keşif iste</a> <a class="btn alt" href="tel:+{{ WA }}">{{ PHONE }}</a></p>
+  {% for d, label in DIVISIONS.items() %}{% if groups[d] %}
+  <h2 style="margin-top:28px">{{ label }}</h2>
+  <ul class="tick">{% for c in groups[d] %}<li><a href="/hizmet/{{ c.slug }}">{{ region }} {{ c.name }}</a></li>{% endfor %}</ul>{% endif %}{% endfor %}
+</div></section>
+{% set next_page = '/' %}{% include "_quote.html" %}
+{% endblock %}

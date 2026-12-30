@@ -1,0 +1,10 @@
+{% extends "admin_base.html" %}
+{% block title %}Bildirimler{% endblock %}
+{% block content %}
+<h2>Bildirimler</h2>
+<p class="empty">Video hazır olduğunda, paylaşım bittiğinde, bir iş hata verdiğinde ve yorumlarda ciddi alıcı çıktığında buraya düşer (Telegram yerine). Son 300 bildirim saklanır.</p>
+{% for n in rows %}<div class="pnl" style="margin-bottom:10px"><small class="empty">{{ n.created }} · {{ n.kind }}</small>
+  <div style="white-space:pre-wrap">{{ n.text }}</div></div>
+{% else %}<p class="empty">Henüz bildirim yok.</p>{% endfor %}
+{% if rows %}<form method="post" action="/admin/bildirimler/temizle" onsubmit="return confirm('Tüm bildirimler silinsin mi?')"><button class="btn alt" type="submit">Hepsini temizle</button></form>{% endif %}
+{% endblock %}

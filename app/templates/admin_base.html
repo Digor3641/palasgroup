@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}Yönetim{% endblock %} | PALAS DIGITAL ENGINE</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="adm">
+{% set p = request.url.path %}
+<div class="admshell">
+  <aside class="side">
+    <a class="brand" href="{{ '/admin/panel' if role == 'admin' else '/admin/talepler' }}">PALAS <span>GROUP</span><small>İNŞAAT, ÇELİK VE MÜHENDİSLİK</small></a>
+    <nav aria-label="Yönetim menüsü">
+      {% if role == 'admin' %}<a href="/admin/panel" class="{{ 'on' if p == '/admin/panel' }}"><i>▦</i>Genel bakış</a>{% endif %}
+      <a href="/admin/talepler" class="{{ 'on' if p.startswith('/admin/talepler') }}"><i>✉</i>Talepler (CRM)</a>
+      <a href="/admin/musteriler" class="{{ 'on' if p.startswith('/admin/musteriler') }}"><i>☺</i>Müşteriler</a>
+      <a href="/admin/potansiyel" class="{{ 'on' if p.startswith('/admin/potansiyel') }}"><i>⌖</i>Potansiyel müşteri</a>
+      <a href="/admin/teklifler" class="{{ 'on' if p.startswith('/admin/teklifler') }}"><i>✎</i>Teklif ve satış</a>
+      {% if role == 'admin' %}
+      <a href="/admin/projeler" class="{{ 'on' if p.startswith('/admin/projeler') }}"><i>⚒</i>Projeler</a>
+      <a href="/admin/finans" class="{{ 'on' if p.startswith('/admin/finans') }}"><i>₺</i>Finans ve kârlılık</a>
+      <a href="/admin/tahsilat" class="{{ 'on' if p.startswith('/admin/tahsilat') }}"><i>⏱</i>Tahsilat takibi</a>
+      <a href="/admin/raporlar" class="{{ 'on' if p.startswith('/admin/raporlar') }}"><i>▤</i>Raporlar</a>
+      <a href="/admin/reklam" class="{{ 'on' if p.startswith('/admin/reklam') }}"><i>✦</i>Reklam harcaması</a>
+      <a href="/admin/buyume" class="{{ 'on' if p.startswith('/admin/buyume') }}"><i>↗</i>Büyüme analizi</a>
+      <a href="/admin/icerik-plani" class="{{ 'on' if p.startswith('/admin/icerik-plani') }}"><i>◷</i>İçerik planı</a>
+      <a href="/admin/ai" class="{{ 'on' if p.startswith('/admin/ai') }}"><i>✧</i>AI Core</a>
+      <a href="/admin/onceki-sonraki" class="{{ 'on' if p.startswith('/admin/onceki-sonraki') }}"><i>⇄</i>Önce / sonra</a>
+      <a href="/admin/bildirimler" class="{{ 'on' if p.startswith('/admin/bildirimler') }}"><i>🔔</i>Bildirimler{% if unread_notes() %} <b style="background:#f2b705;color:#0b1d3a;border-radius:10px;padding:0 7px;font-size:.75rem">{{ unread_notes() }}</b>{% endif %}</a>
+      <a href="/admin/yayin" class="{{ 'on' if p.startswith('/admin/yayin') }}"><i>➤</i>Yayın merkezi</a>
+      <a href="/admin/yorumlar" class="{{ 'on' if p.startswith('/admin/yorumlar') }}"><i>✉</i>Yorum botu</a>
+      <a href="/admin/ana-sayfa" class="{{ 'on' if p.startswith('/admin/ana-sayfa') }}"><i>▦</i>Ana sayfa yönetimi</a>
+      <a href="/admin/site-gorselleri" class="{{ 'on' if p.startswith('/admin/site-gorselleri') }}"><i>▨</i>Site görselleri</a>
+      <a href="/admin" class="{{ 'on' if p == '/admin' }}"><i>▣</i>Site içeriği</a>
+      <a href="/admin/yedek" class="{{ 'on' if p.startswith('/admin/yedek') }}"><i>⛁</i>Yedek</a>
+      {% endif %}
+    </nav>
+    <a class="back" href="/">← Web sitesini aç</a>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="ttl"><h1>PALAS <span>DIGITAL ENGINE</span></h1><p>Akıllı iş geliştirme ve şirket yönetim platformu</p></div>
+      <form class="srch" method="get" action="/admin/musteriler" role="search"><input name="q" placeholder="Müşteri adı veya telefon ara..." aria-label="Müşteri ara"></form>
+      <div class="who"><span>{{ ROLE_LABELS[role] }}</span>
+        <form method="post" action="/admin/cikis"><button type="submit">Çıkış</button></form></div>
+    </header>
+    <div class="content">
+      {% if msg %}<div class="ok" role="status">{{ msg }}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

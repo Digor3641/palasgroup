@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block body_class %}home{% endblock %}
+{% block title %}PALAS GROUP | Çelik Konstrüksiyon, Fabrika Çatı ve Tadilat - İstanbul ve Kocaeli{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/story.css">{% endblock %}
+{% block content %}
+{% set groups = menu() %}
+<a class="skip" href="#isler">İçeriğe geç</a>
+<div id="prog" aria-hidden="true"></div>
+
+<section class="portal" aria-labelledby="giris"><div class="wrap shop">
+  <div class="giris">
+    <h1 id="giris">Kırımdan boyaya, evinizin ve iş yerinizin inşaat işleri</h1>
+    <p>Tadilat, sıva, şap, seramik, boya, mantolama ve çelik işleri yapıyoruz. İstanbul ve Kocaeli'de yerinde keşif ücretsiz, fiyat yazılı.</p>
+    <p class="giris-btn"><a class="btn" href="/iletisim?tur=kesif#teklif">Ücretsiz keşif iste</a> <a class="btn alt" href="tel:+{{ WA }}">{{ ico("phone") }}&nbsp;{{ PHONE }}</a></p>
+  </div>
+  <div class="pslider{{ ' solo' if slides|length < 2 }}" id="pslider" role="region" aria-roledescription="slayt" aria-label="Öne çıkan hizmetler">
+    {% for sl in slides %}<article class="sl{{ ' on' if loop.first }}" aria-hidden="{{ 'false' if loop.first else 'true' }}">
+      {% if sl.url %}<img src="{{ sl.url }}" alt="{{ sl.alt }}"{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">{% endif %}
+      <div class="sl-copy">
+        {% if sl.badge %}<span class="sl-badge">{{ sl.badge }}</span>{% endif %}
+        <h2>{{ sl.title }}</h2>
+        {% if sl.subtitle %}<p>{{ sl.subtitle }}</p>{% endif %}
+        {% if sl.link %}<a class="btn gold" href="{{ sl.link }}">{{ sl.button or 'Detayları İncele' }}</a>{% endif %}
+      </div></article>
+    {% else %}<article class="sl on plain"><div class="sl-copy">
+      <span class="sl-badge">PALAS GROUP</span><h2>Geleceği sağlam temellerle inşa ediyoruz</h2>
+      <p>Çelik konstrüksiyondan boya badanaya, tek ekip. Ücretsiz keşif, net fiyat.</p>
+      <a class="btn gold" href="/iletisim?tur=kesif#teklif">Ücretsiz keşif iste</a></div></article>{% endfor %}
+    <button class="sl-nav sl-prev" type="button" aria-label="Önceki">‹</button>
+    <button class="sl-nav sl-next" type="button" aria-label="Sonraki">›</button>
+    <div class="sl-dots">{% for sl in slides %}<button type="button" aria-label="{{ loop.index }}. slayt"{% if loop.first %} aria-current="true"{% endif %}></button>{% endfor %}</div>
+  </div>
+</div>
+</section>
+
+<section class="index-list" id="isler" aria-labelledby="neyapiyoruz"><div class="wrap">
+  <h2 id="neyapiyoruz">İşiniz hangi aşamada?</h2>
+  <p class="ix-lead">Bir tadilat çoğunlukla bu sırayla ilerler. Tek bir kalemi de, tamamını da isteyebilirsiniz.</p>
+  <ol class="sira">{% for ad, aciklama, kalemler in IS_SIRASI %}<li>
+    <span class="no" aria-hidden="true">{{ loop.index }}</span>
+    <div class="ad"><h3>{{ ad }}</h3><p>{{ aciklama }}</p></div>
+    <ul>{% for d, n in kalemler %}<li><a href="/hizmet/{{ slugify(n) }}">{{ n }}</a></li>{% endfor %}</ul>
+  </li>{% endfor %}</ol>
+  <h2 class="ix-diger">Fabrika, çelik ve proje işleri</h2>
+  {% for d, label in DIVISIONS.items() if d != 'living' %}{% if menu()[d] %}<div class="ix-row">
+    <h3><a href="/{{ d }}">{{ ico(DIV_ICON[d]) }} {{ label }}</a></h3>
+    <ul>{% for c in menu()[d] %}<li><a href="/hizmet/{{ c.slug }}">{{ c.name }}</a></li>{% endfor %}</ul>
+  </div>{% endif %}{% endfor %}
+</div></section>
+
+{% if recent %}<section class="refwork"><div class="wrap"><div class="pop-head"><h2>Tamamladığımız işlerden</h2><a class="btn alt" href="/projelerimiz" style="margin-left:auto">Tüm projeler</a></div>
+  {% with items=recent %}{% include "_media.html" %}{% endwith %}
+  {% if refs %}<ul class="reflogos" aria-label="Referanslarımız">{% for r in refs %}<li>{% if r.url %}<img src="{{ r.url }}" alt="{{ r.title }}" loading="lazy" decoding="async">{% else %}<span>{{ r.title }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+</div></section>{% endif %}
+
+{% set stats = portal_items('stats') %}{% set refs = portal_items('refs') %}
+{% if stats %}<section class="stats" aria-label="Rakamlarla PALAS"><div class="wrap">{% for x in stats %}<div><b>{{ x.title }}</b><span>{{ x.subtitle }}</span></div>{% endfor %}</div></section>{% endif %}
+{% set cards = cards|selectattr("url")|list %}{% if cards %}<section class="popular" id="populer"><div class="wrap">
+  <div class="pop-head"><h2>Popüler Hizmetlerimiz</h2>
+    <div class="pop-ctrl"><button type="button" id="pop-prev" aria-label="Geri">‹</button><button type="button" id="pop-next" aria-label="İleri">›</button></div></div>
+  <div class="pop-track" id="pop-track" tabindex="0" aria-label="Popüler hizmetler">
+    {% for c in cards %}<article class="pcard">
+      {% set yedek = site_img(['industrial','process','living'][loop.index0 % 3]) %}<div class="ph-img">{% if c.url %}<img src="{{ c.url }}" alt="{{ c.alt }}" loading="lazy" decoding="async">{% elif yedek %}<img src="{{ yedek.url }}" alt="{{ yedek.alt }}" loading="lazy" decoding="async">{% else %}{{ ico("🏗️") }}{% endif %}</div>
+      <div class="pc-body"><h3>{{ c.title }}</h3>{% if c.subtitle %}<p>{{ c.subtitle }}</p>{% endif %}
+        {% if c.link %}<a class="btn" href="{{ c.link }}">{{ c.button or 'Detaylı Bilgi' }}</a>{% endif %}</div>
+    </article>{% endfor %}
+  </div>
+</div></section>{% endif %}
+
+<div class="story">
+  <!-- 2) ÇELİK -->
+  <section class="scene s-steel" id="celik" data-scene aria-label="PALAS INDUSTRIAL">
+    <div class="stage"><div class="inner">
+      <div>
+        <span class="eyebrow rise" data-s=".04" data-e=".12">PALAS INDUSTRIAL</span>
+        <h2 class="rise" data-s=".08" data-e=".2">Çelik, planlandığı gibi ayağa kalkar.</h2>
+        <p class="lead rise" data-s=".16" data-e=".28">{{ DIV_INFO['industrial'].tagline }}.</p>
+        <ul class="items">{% for it in DIV_INFO['industrial']['items'] %}<li class="rise" data-s="{{ '%.2f' % (0.28 + loop.index0 * 0.07) }}" data-e="{{ '%.2f' % (0.36 + loop.index0 * 0.07) }}">{{ it }}</li>{% endfor %}</ul>
+        <a class="btn alt rise" data-s=".82" data-e=".92" href="/industrial">PALAS INDUSTRIAL →</a>
+      </div>
+      {% set ph = site_img('industrial') %}{% if ph %}<figure class="art-photo rise" data-s="0" data-e=".12"><img src="{{ ph.url }}" alt="{{ ph.alt }}" loading="lazy" decoding="async"></figure>
+      {% else %}
+      <svg class="art" viewBox="0 0 800 520" aria-hidden="true" focusable="false">
+        <path class="draw t4" pathLength="1" data-s="0" data-e=".1" d="M50 462 H770"/>
+        <path class="draw t3" pathLength="1" data-s=".06" data-e=".14" d="M100 462 H140 M660 462 H700 M170 412 H210 M730 412 H770"/>
+        <path class="draw t1" pathLength="1" data-s=".1" data-e=".26" d="M120 462 V170"/>
+        <path class="draw t1" pathLength="1" data-s=".14" data-e=".3" d="M680 462 V170"/>
+        <path class="draw t1" pathLength="1" data-s=".28" data-e=".44" d="M120 170 L400 80 L680 170"/>
+        <path class="draw t3" pathLength="1" data-s=".42" data-e=".5" d="M120 262 L196 180 M680 262 L604 180"/>
+        <path class="draw t2" pathLength="1" data-s=".46" data-e=".58" d="M190 412 V120 M750 412 V120"/>
+        <path class="draw t2" pathLength="1" data-s=".54" data-e=".66" d="M190 120 L470 30 L750 120"/>
+        <path class="draw t3" pathLength="1" data-s=".62" data-e=".72" d="M120 170 L190 120 M680 170 L750 120 M400 80 L470 30 M120 462 L190 412 M680 462 L750 412"/>
+        <path class="draw t3" pathLength="1" data-s=".7" data-e=".8" d="M190 147 L260 97 M260 125 L330 75 M330 102 L400 52 M470 102 L540 52 M540 125 L610 75 M610 147 L680 97"/>
+        <path class="draw t3" pathLength="1" data-s=".78" data-e=".9" d="M680 170 L750 412 M680 462 L750 120"/>
+        <polygon class="sheet" data-s=".84" data-e=".94" points="120,170 400,80 470,30 190,120"/>
+        <polygon class="sheet" data-s=".88" data-e=".98" points="400,80 680,170 750,120 470,30"/>
+        <text class="lbl" data-s=".9" data-e=".98" x="400" y="500">ÇELİK PORTAL ÇERÇEVE</text>
+      </svg>
+      {% endif %}
+    </div></div>
+  </section>
+
+  <!-- 3) BOYA / LIVING -->
+  <section class="scene s-paint" data-scene aria-label="PALAS LIVING">
+    <div class="stage"><div class="inner">
+      <div>
+        <span class="eyebrow rise" data-s=".02" data-e=".1">PALAS LIVING</span>
+        <h2 class="rise" data-s=".05" data-e=".17">Rengi siz seçin, gerisini biz yapalım.</h2>
+        <p class="lead rise" data-s=".12" data-e=".24">{{ DIV_INFO['living'].tagline }}.</p>
+        <div class="sw">
+          <span class="rise" data-s=".06" data-e=".14"><i style="background:#e8c9a0"></i>Krem</span>
+          <span class="rise" data-s=".38" data-e=".46"><i style="background:#a9c4a2"></i>Adaçayı</span>
+          <span class="rise" data-s=".68" data-e=".76"><i style="background:#e3b5ac"></i>Pudra</span>
+        </div>
+        <ul class="items">{% for it in DIV_INFO['living']['items'] %}<li class="rise" data-s="{{ '%.2f' % (0.2 + loop.index0 * 0.07) }}" data-e="{{ '%.2f' % (0.28 + loop.index0 * 0.07) }}">{{ it }}</li>{% endfor %}</ul>
+        <a class="btn alt rise" data-s=".86" data-e=".96" href="/living">PALAS LIVING →</a>
+      </div>
+      {% set ph = site_img('living') %}{% if ph %}<figure class="art-photo rise" data-s="0" data-e=".1"><img src="{{ ph.url }}" alt="{{ ph.alt }}" loading="lazy" decoding="async"></figure>
+      {% else %}
+      <svg class="art" viewBox="0 0 800 520" aria-hidden="true" focusable="false">
+        <rect width="800" height="380" fill="#b9b2a6"/>
+        <ellipse cx="190" cy="300" rx="70" ry="28" fill="#a39c90"/><ellipse cx="610" cy="90" rx="46" ry="20" fill="#a39c90"/><ellipse cx="420" cy="170" rx="60" ry="14" fill="#aaa397"/>
+        <rect class="paint" data-s=".06" data-e=".34" width="800" height="380" fill="#e8c9a0"/>
+        <rect class="paint" data-s=".38" data-e=".64" width="800" height="380" fill="#a9c4a2"/>
+        <rect class="paint" data-s=".68" data-e=".94" width="800" height="380" fill="#e3b5ac"/>
+        <rect y="380" width="800" height="140" fill="#6b4a2b"/><rect y="366" width="800" height="16" fill="#fff"/>
+        <rect x="70" y="60" width="170" height="150" fill="#ede8d9" stroke="#fff" stroke-width="10"/>
+        <path d="M155 60 V210 M70 135 H240" stroke="#fff" stroke-width="6"/>
+        <rect x="540" y="70" width="110" height="80" fill="#fff"/><rect x="552" y="82" width="86" height="56" fill="#1e3f30"/><rect x="566" y="96" width="30" height="28" fill="#c8a96a"/>
+        <rect x="330" y="250" width="300" height="116" rx="14" fill="#1e3f30"/><rect x="345" y="204" width="270" height="62" rx="14" fill="#2c5843"/>
+        <rect x="342" y="362" width="14" height="22" fill="#1e3f30"/><rect x="604" y="362" width="14" height="22" fill="#1e3f30"/>
+        <g class="roller" data-sweep=".06-.34,.38-.64,.68-.94">
+          <rect x="-48" y="172" width="96" height="26" rx="10" fill="#c8a96a" stroke="#1e3f30" stroke-width="3"/>
+          <path d="M48 185 H66 V228 H0 V282" fill="none" stroke="#f5f2ea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="-9" y="280" width="18" height="64" rx="7" fill="#1e3f30" stroke="#f5f2ea" stroke-width="2"/>
+        </g>
+      </svg>
+      {% endif %}
+    </div></div>
+  </section>
+
+  <!-- 4) SÜREÇ -->
+  <section class="scene s-flow" data-scene aria-label="Çalışma şeklimiz">
+    <div class="stage">{% set ph = site_img('process') %}{% if ph %}<div class="scene-bg" aria-hidden="true"><img src="{{ ph.url }}" alt="" loading="lazy" decoding="async"></div>{% endif %}<div class="inner">
+      <div>
+        <span class="eyebrow rise" data-s=".02" data-e=".1">ÇALIŞMA ŞEKLİMİZ</span>
+        <h2 class="rise" data-s=".05" data-e=".16">Ne zaman ne olacağını baştan bilirsiniz.</h2>
+        <a class="btn rise" data-s=".8" data-e=".9" href="#teklif">Keşif için yazın</a>
+      </div>
+      <ol class="steps"><div class="spine" aria-hidden="true"><i data-s=".1" data-e=".85"></i></div>
+        <li class="rise" data-s=".1" data-e=".26"><b>01</b><h3>Keşif</h3><p>Yanınıza gelir, yerinde inceler ve ölçeriz. Ücret almayız.</p></li>
+        <li class="rise" data-s=".3" data-e=".46"><b>02</b><h3>Teklif</h3><p>Malzeme ve işçilik yazılı, net fiyatla size ulaşır.</p></li>
+        <li class="rise" data-s=".5" data-e=".66"><b>03</b><h3>Uygulama</h3><p>Eşyalarınızı korur, planlanan günde temiz çalışırız.</p></li>
+        <li class="rise" data-s=".7" data-e=".86"><b>04</b><h3>Teslim</h3><p>Birlikte kontrol eder, memnun kalmadan ayrılmayız.</p></li>
+      </ol>
+    </div></div>
+  </section>
+</div>
+
+<section class="tint" id="hizmetler"><div class="wrap">
+  <h2>Hizmet alanlarımız</h2>
+  <div class="divgrid">
+  {% for d, label in DIVISIONS.items() %}
+    <div class="div-card">
+      {% set ph = site_img(d) %}{% if ph %}<img class="cover" src="{{ ph.url }}" alt="{{ ph.alt }}" loading="lazy" decoding="async">{% endif %}
+      <span class="badge {{ 'ind' if d != 'living' }}">{{ label }}</span>
+      <h3>{{ DIV_INFO[d].tagline }}</h3>
+      <ul>{% for it in DIV_INFO[d]['items'][:4] %}<li>{{ it }}</li>{% endfor %}</ul>
+      <a class="btn" href="/{{ d }}">{{ label }} sayfası</a>
+    </div>
+  {% endfor %}
+  </div>
+</div></section>
+
+{% set next_page = '/' %}{% include "_quote.html" %}
+<button id="motion-toggle" type="button" aria-pressed="false">Animasyonları kapat</button>
+{% endblock %}
+{% block scripts %}<script src="/static/story.js" defer></script>
+<script>
+(function(){
+  var box=document.getElementById("pslider");
+  if(box){var sl=[].slice.call(box.querySelectorAll(".sl")),dots=[].slice.call(box.querySelectorAll(".sl-dots button")),i=0,timer;
+    function go(n){if(sl.length<2)return;sl[i].classList.remove("on");sl[i].setAttribute("aria-hidden","true");dots[i]&&dots[i].removeAttribute("aria-current");
+      i=(n+sl.length)%sl.length;sl[i].classList.add("on");sl[i].setAttribute("aria-hidden","false");dots[i]&&dots[i].setAttribute("aria-current","true")}
+    function play(){stop();if(sl.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(function(){if(!document.hidden)go(i+1)},6500)}
+    function stop(){clearInterval(timer)}
+    box.querySelector(".sl-prev").onclick=function(){go(i-1);play()};box.querySelector(".sl-next").onclick=function(){go(i+1);play()};
+    dots.forEach(function(d,n){d.onclick=function(){go(n);play()}});
+    box.addEventListener("mouseenter",stop);box.addEventListener("mouseleave",play);box.addEventListener("focusin",stop);box.addEventListener("focusout",play);
+    var x0=null;box.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});
+    box.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));play()}x0=null});
+    play();}
+  var tr=document.getElementById("pop-track");
+  if(tr){var step=function(){var c=tr.querySelector(".pcard");return c?c.getBoundingClientRect().width+16:260};
+    document.getElementById("pop-prev").onclick=function(){tr.scrollBy({left:-step()})};
+    document.getElementById("pop-next").onclick=function(){tr.scrollBy({left:step()})};}
+})();
+</script>{% endblock %}

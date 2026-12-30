@@ -1,0 +1,32 @@
+{
+ "living": [
+  {
+   "file": "_site/living/1798038348087-c4f9.jpg",
+   "alt": "Dış cephe boya uygulaması"
+  }
+ ],
+ "industrial": [
+  {
+   "file": "_site/industrial/1798038348128-941c.jpg",
+   "alt": "Çatı çelik konstrüksiyon montajı"
+  }
+ ],
+ "process": [
+  {
+   "file": "_site/process/1798038348148-0f8f.jpg",
+   "alt": ""
+  }
+ ],
+ "about": [
+  {
+   "file": "_site/about/1798038348204-dfc0.jpg",
+   "alt": "PALAS GROUP boya ustası iş başında"
+  }
+ ],
+ "contact": [
+  {
+   "file": "_site/contact/1798038348248-b78c.jpg",
+   "alt": "Çelik çatı konstrüksiyonu"
+  }
+ ]
+}

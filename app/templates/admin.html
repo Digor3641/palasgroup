@@ -1,0 +1,44 @@
+{% extends "admin_base.html" %}
+{% block title %}Admin paneli{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>İçerik yönetimi</h2>
+
+  <h3 style="margin:28px 0 10px">Yeni sekme ekle</h3>
+  <form class="row" method="post" action="/admin/kategori">
+    <input name="name" placeholder="Örn. Dış Cephe" required maxlength="60" style="max-width:320px">
+    <select name="division" style="max-width:220px" aria-label="Bölüm">{% for d, label in DIVISIONS.items() %}<option value="{{ d }}">{{ label }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">Sekme ekle</button>
+  </form>
+
+  <h3 style="margin:28px 0 10px">Görsel veya video ekle</h3>
+  <form class="stack" method="post" action="/admin/medya" enctype="multipart/form-data">
+    <label>Hangi sekmeye?
+      <select name="category_id">{% for c in cats %}<option value="{{ c.id }}">{{ c.name }} ({{ DIVISIONS[c.division] }})</option>{% endfor %}</select></label>
+    <label>Başlık <input name="title" maxlength="120"></label>
+    <label>Açıklama <input name="description" maxlength="500"></label>
+    <label>Görsel (JPG, PNG, WEBP, en fazla 5 MB) <input type="file" name="file" accept="image/jpeg,image/png,image/webp"></label>
+    <label>veya YouTube bağlantısı <input name="youtube_url" placeholder="https://www.youtube.com/watch?v=..."></label>
+    <button class="btn" type="submit">Ekle</button>
+  </form>
+
+  <h3 style="margin:36px 0 12px">Mevcut içerikler</h3>
+  {% for c in cats %}
+  <div class="adm-cat">
+    <div class="row" style="justify-content:space-between">
+      <strong>{{ c.name }}</strong> <span class="badge {{ 'ind' if c.division == 'industrial' }}">{{ DIVISIONS[c.division] }}</span>
+      <form method="post" action="/admin/kategori/{{ c.id }}/sil" onsubmit="return confirm('Bu sekme ve içindeki her şey silinecek. Emin misin?')">
+        <button class="btn danger" type="submit">Sekmeyi sil</button></form>
+    </div>
+    {% if c.media %}<div class="grid" style="margin-top:12px">
+      {% for m in c.media %}<div class="card">
+        {% if m.kind == 'image' %}<img src="{{ m.url }}" alt="{{ m.title }}" loading="lazy">{% else %}<iframe src="https://www.youtube-nocookie.com/embed/{{ m.url }}" title="{{ m.title }}" loading="lazy"></iframe>{% endif %}
+        <div class="pad"><p>{{ m.title or 'Başlıksız' }}</p>
+        <div class="row"><form method="post" action="/admin/medya/{{ m.id }}/taslak"><button class="btn alt" type="submit" style="padding:6px 12px;font-size:.85rem">Paylaşım taslağı</button></form>
+        <form method="post" action="/admin/medya/{{ m.id }}/sil" onsubmit="return confirm('Silinsin mi?')"><button class="btn danger" type="submit">Sil</button></form></div></div>
+      </div>{% endfor %}</div>
+    {% else %}<p class="empty">Henüz içerik yok.</p>{% endif %}
+  </div>
+  {% endfor %}
+</div></section>
+{% endblock %}

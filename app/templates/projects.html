@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Projelerimiz | PALAS GROUP{% endblock %}
+{% block desc %}PALAS GROUP'un tamamladığı boya, tadilat ve çelik konstrüksiyon işleri. Fotoğraflarla referans projeler.{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h1>Projelerimiz</h1>
+  {% if items %}{% include "_media.html" %}
+  {% else %}<p class="empty">Proje fotoğraflarını ve videolarını hazırlıyoruz, çok yakında burada olacak.</p>{% endif %}
+</div></section>
+{% endblock %}

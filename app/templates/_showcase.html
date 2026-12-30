@@ -1,0 +1,10 @@
+<h3 style="margin:6px 0 14px">Önce / sonra çalışmalarımız</h3>
+{% for s in showcases %}
+<div class="ba-set">
+  <h3>{{ s.title or cat.name }}</h3>
+  {% if s.description %}<p>{{ s.description }}</p>{% endif %}
+  {% if s.before %}<div class="ba-group b"><h4>ÖNCE</h4><div class="ba-grid">{% for u in s.before %}<img src="{{ u }}" alt="{{ (s.title or cat.name) }} önce" loading="lazy">{% endfor %}</div></div>{% endif %}
+  {% if s.after %}<div class="ba-group a"><h4>SONRA</h4><div class="ba-grid">{% for u in s.after %}<img src="{{ u }}" alt="{{ (s.title or cat.name) }} sonra" loading="lazy">{% endfor %}</div></div>{% endif %}
+  {% if s.videos %}<div class="ba-group v"><h4>VİDEO</h4><div class="ba-grid">{% for u in s.videos %}<video src="{{ u }}" controls preload="metadata" playsinline></video>{% endfor %}</div></div>{% endif %}
+</div>
+{% endfor %}

@@ -1,0 +1,12 @@
+{% extends "admin_base.html" %}
+{% block title %}Müşteriler{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>Müşteriler</h2>
+  <form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="Ad veya telefon ara" style="max-width:320px" aria-label="Ara"><button class="btn" type="submit" style="padding:8px 16px">Ara</button></form>
+  {% if rows %}<div class="scroll"><table>
+    <tr><th>Ad</th><th>Telefon</th><th>Talep sayısı</th><th>Son talep</th><th></th></tr>
+    {% for r in rows %}<tr><td>{{ r.name }}</td><td><a href="tel:{{ r.phone }}">{{ r.phone }}</a></td><td>{{ r.n }}</td><td>{{ (r.last or '')[:10] }}</td><td><a href="/admin/musteriler/{{ r.id }}">Aç</a></td></tr>{% endfor %}
+  </table></div>{% else %}<p class="empty">Müşteri bulunamadı.</p>{% endif %}
+</div></section>
+{% endblock %}

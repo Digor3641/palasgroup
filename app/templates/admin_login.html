@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Admin girişi{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>Admin girişi</h2>
+  {% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+  <form class="stack" method="post" action="/admin/giris">
+    <label>Şifre <input type="password" name="password" required autocomplete="current-password" autofocus></label>
+    <button class="btn" type="submit">Giriş yap</button>
+  </form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "admin_base.html" %}
+{% block title %}Yayın merkezi{% endblock %}
+{% block content %}
+<h2>Yayın merkezi</h2>
+<p class="empty">Önce/sonra setlerinden video hazırlanır, açıklaması yazılır ve bağlı hesaplarda paylaşılır. Her paylaşımın bağlantısı Bildirimler sayfasına düşer. Hesaplara <b>kullanıcı adı/şifre ile girilmez</b>; her platformun resmî API anahtarı <code>.env</code> dosyasına yazılır (docs/sosyal-yayin-rehberi.md).</p>
+
+<div class="grid" style="margin:14px 0 20px">
+  <div class="pnl"><h3>Sistem durumu</h3>
+    <p>Video üretimi (ffmpeg): <span class="pill {{ 'ok-p' if flags.ffmpeg else 'bad-p' }}">{{ 'hazır' if flags.ffmpeg else 'kurulu değil' }}</span></p>
+    <p>Site adresi (SITE_URL): <span class="pill {{ 'ok-p' if flags.site_public else 'wait-p' }}">{{ flags.site if flags.site else 'tanımsız' }}</span></p>
+    {% if not flags.site_public %}<p class="empty" style="font-size:.85rem">Instagram ve Facebook videoyu herkese açık https adresinden çeker. Canlı site adresi yazılmadan bu ikisi çalışmaz.</p>{% endif %}
+    <p>Yayın işçisi: <span class="pill {{ 'ok-p' if flags.worker else 'bad-p' }}">{{ 'çalışıyor' if flags.worker else 'kapalı (STUDIO_WORKER=0)' }}</span></p>
+    <p>Metin yazarı yapay zekâ (editör): <span class="pill {{ 'ok-p' if flags.editor_llm else 'wait-p' }}">{{ 'hazır' if flags.editor_llm else 'kapalı, şablon metin' }}</span></p>
+    {% if flags.editor_err %}<p class="empty" style="font-size:.85rem">Son hata: {{ flags.editor_err }}</p>{% endif %}
+    <p>GitHub kalıcılık: <span class="pill {{ 'ok-p' if flags.gh else '' }}">{{ 'açık' if flags.gh else 'kapalı' }}</span>
+      {% if flags.gh and flags.gh_status.last %}<small class="empty"> son: {{ flags.gh_status.last }}</small>{% endif %}</p>
+    {% if flags.gh_status.error %}<p class="empty" style="font-size:.85rem;color:#ffb4ab">GitHub hatası: {{ flags.gh_status.error }}</p>{% endif %}
+  </div>
+  <div class="pnl"><h3>Bildirimler</h3>
+    <p>Video hazır olunca, paylaşım bitince ve hata olunca <a href="/admin/bildirimler">Bildirimler</a> sayfasına düşer.</p>
+  </div>
+</div>
+
+<h3 style="margin:10px 0 8px">Sosyal medya hesapları</h3>
+<div class="scroll"><table class="mini">
+  <tr><td><b>Platform</b></td><td><b>API durumu</b></td><td><b>Hesap adı (gösterim için)</b></td><td><b>Test</b></td></tr>
+  {% for a in accounts %}<tr>
+    <td>{{ a.label }}<br><small class="empty">{{ 'yorum cevabı var' if a.comments else 'yorum cevabı yok' }}</small></td>
+    <td><span class="pill {{ 'ok-p' if a.ok else 'wait-p' }}">{{ 'anahtarlar tamam' if a.ok else 'eksik' }}</span>
+      {% if not a.ok %}<div class="empty" style="font-size:.78rem">.env: {{ a.missing|join(', ') }}</div>{% endif %}</td>
+    <td><form class="tbl-form" method="post" action="/admin/yayin/hesap/{{ a.key }}">
+      <input type="text" name="handle" value="{{ a.handle }}" placeholder="@kullaniciadi" maxlength="80">
+      <label style="white-space:nowrap"><input type="checkbox" name="enabled" value="1" {{ 'checked' if a.enabled }}> açık</label>
+      <button class="btn alt" type="submit" style="padding:4px 12px;font-size:.82rem">Kaydet</button></form></td>
+    <td><form method="post" action="/admin/yayin/hesap/{{ a.key }}/test"><button class="btn alt" type="submit" style="padding:4px 12px;font-size:.82rem">Bağlantıyı dene</button></form></td>
+  </tr>{% endfor %}
+</table></div>
+<p class="empty" style="font-size:.85rem;margin-top:6px">Şifre burada saklanmaz. Hesap adı sadece panelde görünür.</p>
+
+<h3 style="margin:24px 0 10px">Yayın işleri</h3>
+{% for j in jobs %}<div class="pnl" style="margin-bottom:12px">
+  <div class="row" style="justify-content:space-between">
+    <b>#{{ j.id }} {{ j.title or 'Önce/sonra' }}</b>
+    <span><span class="pill {{ 'ok-p' if j.status == 'tamamlandı' else ('bad-p' if j.status in ('hata','kısmen') else 'wait-p') }}">{{ labels[j.status] }}</span>
+    <span class="pill">{{ 'otomatik' if j.mode == 'auto' else 'onaylı' }}</span></span>
+  </div>
+  {% if j.error %}<p class="empty" style="color:#ffb4ab;font-size:.88rem">{{ j.error }}</p>{% endif %}
+  {% if j.video_file %}<p class="links"><a href="/static/renders/{{ j.video_file }}" target="_blank" rel="noopener">Hazırlanan videoyu aç</a></p>{% endif %}
+  {% if j.caption %}<details><summary class="empty">Açıklama metni</summary><pre style="white-space:pre-wrap;font:inherit">{{ j.caption }}</pre></details>{% endif %}
+  {% if j.results %}<table class="mini">{% for r in j.results %}<tr>
+    <td>{{ plat[r.platform].label }}</td>
+    <td><span class="pill {{ 'ok-p' if r.status == 'ok' else ('bad-p' if r.status == 'hata' else '') }}">{{ r.status }}</span></td>
+    <td class="links">{% if r.link %}<a href="{{ r.link }}" target="_blank" rel="noopener">{{ r.link }}</a>{% else %}{{ r.detail }}{% endif %}</td></tr>{% endfor %}</table>{% endif %}
+  <div class="row" style="margin-top:8px">
+    {% if j.status == 'onay bekliyor' %}<form method="post" action="/admin/yayin/is/{{ j.id }}/onayla"><button class="btn" type="submit">Onayla ve paylaş</button></form>{% endif %}
+    {% if j.status in ('hata','kısmen') %}<form method="post" action="/admin/yayin/is/{{ j.id }}/tekrar"><button class="btn alt" type="submit">Eksik olanları tekrar dene</button></form>{% endif %}
+    {% if j.status in ('onay bekliyor','hata','hazırlanıyor','yayınlanıyor') %}<form method="post" action="/admin/yayin/is/{{ j.id }}/iptal"><button class="btn danger" type="submit">İptal</button></form>{% endif %}
+  </div>
+  <small class="empty">{{ j.created[:16] }}</small>
+</div>{% else %}<p class="empty">Henüz yayın işi yok. "Önce / sonra" sayfasından bir set ekle.</p>{% endfor %}
+{% endblock %}

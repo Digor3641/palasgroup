@@ -1,0 +1,20 @@
+{% extends "admin_base.html" %}
+{% block title %}Teklifler{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>Teklifler</h2>
+  <p class="empty">Teklifler talep sayfasından hazırlanır. Fiyatı müşteriye göndermek yönetici onayına bağlıdır.</p>
+  <form class="filters" method="get"><select name="status" aria-label="Durum"><option value="">Tüm durumlar</option>{% for s in statuses %}<option{% if s == f_status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="btn" type="submit" style="padding:8px 16px">Filtrele</button></form>
+  {% if rows %}<div class="scroll"><table>
+    <tr><th>Tarih</th><th>Müşteri</th><th>Teklif</th><th>Tutar</th><th>Durum</th><th></th></tr>
+    {% for q in rows %}<tr>
+      <td>{{ q.created[:10] }}</td><td>{{ q.customer or '-' }}</td><td><a href="/admin/teklifler/{{ q.id }}">{{ q.title }}</a></td><td>{{ q.amount|tl }}</td>
+      <td><form class="row" method="post" action="/admin/teklifler/{{ q.id }}/durum">
+        <select name="status" aria-label="Durum" style="width:auto">{% for s in statuses %}<option{% if s == q.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn" type="submit" style="padding:6px 12px">Kaydet</button></form></td>
+      <td>{% if role == 'admin' and q.status == 'kabul edildi' %}{% if q.project_id %}<a href="/admin/projeler/{{ q.project_id }}">Projeyi aç</a>{% else %}
+        <form method="post" action="/admin/teklifler/{{ q.id }}/proje"><button class="btn" type="submit" style="padding:6px 12px">Projeye çevir</button></form>{% endif %}{% endif %}</td>
+    </tr>{% endfor %}
+  </table></div>{% else %}<p class="empty">Teklif yok.</p>{% endif %}
+</div></section>
+{% endblock %}

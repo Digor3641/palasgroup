@@ -1,0 +1,54 @@
+{% extends "admin_base.html" %}
+{% block title %}Genel bakış{% endblock %}
+{% block content %}
+{% macro delta(v) %}{% if v is none %}<em class="flat">geçen ay veri yok</em>{% elif v >= 0 %}<em class="up">↑ %{{ v }} geçen aya göre</em>{% else %}<em class="down">↓ %{{ -v }} geçen aya göre</em>{% endif %}{% endmacro %}
+<div class="kpis">
+  <div class="kpi"><small>Kayıtlı müşteri</small><b>{{ d.customers }}</b></div>
+  <div class="kpi"><small>Bu ay gelen talep</small><b>{{ d.month_leads }}</b>{{ delta(d.leads_delta) }}</div>
+  <div class="kpi"><small>Bu ay hazırlanan teklif</small><b>{{ d.quotes_month }}</b></div>
+  <div class="kpi"><small>Devam eden proje</small><b>{{ d.active_projects }}</b></div>
+  <div class="kpi"><small>Bu ay gelir</small><b>{{ d.inc|tl }}</b>{{ delta(d.inc_delta) }}</div>
+  <div class="kpi"><small>Bu ay net</small><b class="{{ 'up' if d.inc >= d.exp else 'down' }}">{{ (d.inc - d.exp)|tl }}</b><em class="flat">gider: {{ d.exp|tl }}</em></div>
+</div>
+
+<div class="grid3">
+  <div class="pnl"><h3>Reklam ve pazarlama <a href="/admin/reklam">Detay</a></h3>
+    <table class="mini">{% for a in d.ads %}<tr><td>{{ a.channel }}</td><td>{{ a.spend|tl }}</td><td>{{ a.leads }} talep</td></tr>{% endfor %}
+    <tr><td><b>Toplam</b></td><td colspan="2"><b>{{ d.ad_total|tl }}</b></td></tr></table>
+    <p class="empty" style="font-size:.8rem;margin-top:8px">Harcamayı sen girersin; talep sayısı CRM'deki kaynağa göre hesaplanır.</p></div>
+
+  <div class="pnl"><h3>Aylık talep trendi</h3>
+    <svg class="chart" viewBox="0 0 300 130" role="img" aria-label="Son 6 ayın talep sayısı">
+      <line x1="10" y1="100" x2="290" y2="100" stroke="#22345a"/>
+      <polyline points="{{ d.trend_points }}" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+      {% for p in d.trend %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="3.5" fill="#4ade80"/><text x="{{ p.x }}" y="{{ p.y - 8 }}" text-anchor="middle">{{ p.n }}</text><text x="{{ p.x }}" y="120" text-anchor="middle">{{ p.label }}</text>{% endfor %}
+    </svg></div>
+
+  <div class="pnl"><h3>Hizmet dağılımı (bu ay)</h3>
+    {% if d.total_m %}<div class="donutbox">
+      <div class="donut" style="background:conic-gradient({{ d.gradient }})"><div><span><b>{{ d.total_m }}</b><small>talep</small></span></div></div>
+      <ul class="legend">{% for s in d.segs %}<li><i style="background:{{ s.color }}"></i>{{ s.name }} · %{{ s.pct }}</li>{% endfor %}</ul>
+    </div>{% else %}<p class="empty">Bu ay henüz talep yok.</p>{% endif %}</div>
+</div>
+
+<div class="grid2">
+  <div class="pnl"><h3>Devam eden projeler <a href="/admin/projeler">Tüm projeler</a></h3>
+    {% for p in d.projects %}<div style="margin-bottom:12px"><a href="/admin/projeler/{{ p.id }}"><b>{{ p.name }}</b></a>
+      <span class="pill">{{ p.status }}</span> <small class="empty">{{ DIVISIONS[p.division] }}</small>
+      <div class="prog" aria-label="İlerleme %{{ p.progress }}"><div style="width:{{ p.progress }}%"></div></div><small class="empty">%{{ p.progress }}</small></div>
+    {% else %}<p class="empty">Devam eden proje yok.</p>{% endfor %}</div>
+  <div class="pnl"><h3>Son gelen talepler <a href="/admin/talepler">Tüm talepler</a></h3>
+    <table class="mini">{% for l in d.latest %}<tr><td><a href="/admin/talepler/{{ l.id }}">{{ l.name }}</a><br><small class="empty">{{ l.service }}</small></td><td><span class="pill">{{ l.status }}</span></td><td class="empty">{{ l.created[5:16] }}</td></tr>
+    {% else %}<tr><td class="empty">Henüz talep yok.</td></tr>{% endfor %}</table></div>
+</div>
+
+<div class="pnl"><h3>Bugünün otomatik önerileri</h3>
+  <p class="empty" style="font-size:.8rem;margin-bottom:8px">Bunlar yapay zekâ değil, verilerinden hesaplanan kurallardır. Hiçbiri kendiliğinden işlem yapmaz.</p>
+  {% if d.suggestions %}<ul class="sug">{% for s in d.suggestions %}<li><a href="{{ s.href }}">{{ s.text }}</a></li>{% endfor %}</ul>
+  {% else %}<p class="empty">Şu an acil bir durum görünmüyor.</p>{% endif %}</div>
+
+<div class="quick">
+  <a href="/admin/talepler#yeni">+ Yeni talep ekle</a><a href="/admin/teklifler">Teklifler</a><a href="/admin/projeler">Proje başlat</a>
+  <a href="/admin/reklam">Reklam harcaması</a><a href="/admin/finans">Gelir / gider</a><a href="/admin">Site içeriği</a>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+<form class="stack" method="post" action="/admin/finans/yeni">
+  {% if p %}<input type="hidden" name="project_id" value="{{ p.id }}">{% endif %}
+  <label>Tür <select name="kind"><option value="gider">Gider</option><option value="gelir">Gelir</option></select></label>
+  <label>Kategori <select name="category">{% for c in cats %}<option>{{ c }}</option>{% endfor %}</select></label>
+  {% if not p %}<label>Proje (isteğe bağlı) <select name="project_id"><option value="">Genel (projesiz)</option>{% for pr in projects %}<option value="{{ pr.id }}">{{ pr.name }}</option>{% endfor %}</select></label>{% endif %}
+  <label>Tutar (₺) <input name="amount" required inputmode="decimal" placeholder="Örn. 1.250,50"></label>
+  <label>Tarih <input type="date" name="tx_date" value="{{ today }}"></label>
+  <label>Not <input name="note" maxlength="300"></label>
+  <button class="btn" type="submit">Kaydet</button>
+</form>

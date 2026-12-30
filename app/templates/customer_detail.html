@@ -1,0 +1,15 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ cu.name }}{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <p><a href="/admin/musteriler">← Müşteriler</a></p>
+  <h2>{{ cu.name }}</h2>
+  <p><a href="tel:{{ cu.phone }}">{{ cu.phone }}</a> · kayıt: {{ cu.created[:10] }}</p>
+  <h3 style="margin:22px 0 8px">Talepler</h3>
+  <ul class="tick">{% for l in leads %}<li><a href="/admin/talepler/{{ l.id }}">{{ l.created[:10] }} · {{ l.service }} · {{ l.status }}</a></li>{% else %}<li>Yok</li>{% endfor %}</ul>
+  <h3 style="margin:22px 0 8px">Teklifler</h3>
+  <ul class="tick">{% for q in quotes %}<li>{{ q.title }} · {{ q.amount|tl }} · {{ q.status }}</li>{% else %}<li>Yok</li>{% endfor %}</ul>
+  {% if role == 'admin' %}<h3 style="margin:22px 0 8px">Projeler</h3>
+  <ul class="tick">{% for p in projects %}<li><a href="/admin/projeler/{{ p.id }}">{{ p.name }} · {{ p.status }}</a></li>{% else %}<li>Yok</li>{% endfor %}</ul>{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PALAS GROUP | Boya, Tadilat ve Çelik Konstrüksiyon - Kocaeli ve İstanbul{% endblock %}</title>
+<meta name="description" content="{% block desc %}Kocaeli ve İstanbul'da boya badana, tadilat, dekorasyon ve çelik konstrüksiyon işleri. Ücretsiz keşif için teklif isteyin.{% endblock %}">
+{% if SITE %}<link rel="canonical" href="{{ SITE }}{{ request.url.path }}">{% endif %}
+{% block robots %}{% endblock %}
+<meta property="og:title" content="{{ self.title()|striptags|trim }}">
+<meta property="og:description" content="{{ self.desc()|striptags|trim }}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="PALAS GROUP">
+{% if SITE %}<meta property="og:url" content="{{ SITE }}{{ request.url.path }}">{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+{% set _og = (portal_items('slides') or [None])[0] %}{% if _og and _og.url and SITE %}<meta property="og:image" content="{{ SITE }}{{ _og.url }}">{% endif %}
+<meta name="theme-color" content="#1d3a2c">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"GeneralContractor","name":"PALAS GROUP"{% if SITE %},"url":"{{ SITE }}/"{% endif %},"telephone":"+{{ WA }}","areaServed":["Kocaeli","İstanbul"]{% if ADDRESS %},"address":"{{ ADDRESS|e }}"{% endif %}}
+</script>
+<link rel="stylesheet" href="/static/style.css">
+{% block head_extra %}{% endblock %}
+<link rel="stylesheet" href="/static/insan.css">
+<link rel="stylesheet" href="/static/portal.css">
+<link rel="stylesheet" href="/static/tema.css">
+<link rel="stylesheet" href="/static/yeni.css">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<aside class="hd-bar" aria-label="Bölge ve kurumsal bağlantılar"><div class="wrap hd-barrow">
+  <span>{{ ico("pin") }} İstanbul · Kocaeli hizmet bölgemiz</span>
+  <span class="hd-promise">Ücretsiz keşif · Yazılı net fiyat</span>
+  <nav aria-label="Kurumsal"><a href="/projelerimiz">Referans projeler</a><a href="/hakkimizda">Hakkımızda</a><a href="/iletisim">İletişim</a>{% if has_campaigns() %}<a href="/kampanyalar">Kampanyalar</a>{% endif %}<a href="/admin">Yönetici girişi</a></nav>
+</div></aside>
+{% set groups = menu() %}
+<header class="hd" id="hd">
+  <div class="wrap hd-main">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Menüyü aç">{{ ico("menu") }}</button>
+    <a class="hd-logo" href="/"><span class="mark" aria-hidden="true">PG</span><span class="lt"><b>PALAS GROUP</b><small>İNŞAAT · ÇELİK VE MÜHENDİSLİK</small></span></a>
+    <form class="hd-search" action="/ara" method="get" role="search"><input name="q" type="search" maxlength="80" placeholder="Hizmet, proje veya anahtar kelime ara…" aria-label="Sitede ara" autocomplete="off"><button type="submit" aria-label="Ara">{{ ico("search") }}</button></form>
+    <div class="hd-act">
+      <a class="hd-call" href="tel:+{{ WA }}">{{ ico("phone") }}<span><small>Hemen ara</small><b>{{ PHONE }}</b></span></a>
+      <a class="hd-wa" href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">{{ ico("chat") }}<span>WhatsApp</span></a>
+      <a class="btn gold hd-cta" href="/iletisim?tur=kesif#teklif">Ücretsiz keşif iste</a>
+    </div>
+  </div>
+  <nav class="hd-cats" aria-label="Hizmetler"><div class="wrap hd-catsrow">
+    <a class="hd-all" href="/hizmetler">{{ ico("menu") }} Tüm Hizmetler</a>
+    {% for d, label in DIVISIONS.items() %}<div class="mg"><a class="mg-t{{ ' on' if request.url.path == '/' ~ d }}" href="/{{ d }}"><i aria-hidden="true">{{ ico(DIV_ICON[d]) }}</i>{{ label }}</a>
+      <div class="mega" role="group" aria-label="{{ label }}"><div class="mega-in">
+        <p class="mega-h"><b>{{ label }}</b><small>{{ DIV_INFO[d].tagline }}</small></p>
+        <ul>{% for c in groups[d] %}<li><a href="/hizmet/{{ c.slug }}"><i aria-hidden="true">{{ ico(cat_icon(c)) }}</i>{{ c.name }}</a></li>{% endfor %}</ul>
+        <a class="mega-all" href="/{{ d }}">{{ label }} sayfasına git ›</a>
+      </div></div></div>{% endfor %}
+    {% if has_campaigns() %}<a class="mg-t hot" href="/kampanyalar"><i aria-hidden="true">🏷️</i>Kampanyalar</a>{% endif %}
+  </div></nav>
+</header>
+<div id="veil"></div>
+{% set groups = menu() %}
+<nav id="drawer" aria-label="Ana menü">
+  <a href="/">Ana sayfa</a>
+  <a href="/hizmetler">Tüm hizmetler</a>
+  {% for d, label in DIVISIONS.items() %}
+    <a class="nav-head" href="/{{ d }}">{{ label }}</a>
+    {% for c in groups[d] %}<a class="nav-sub" href="/hizmet/{{ c.slug }}">{{ c.name }}</a>{% endfor %}
+  {% endfor %}
+  <a href="/projelerimiz">Projelerimiz</a>
+  <a href="/hakkimizda">Hakkımızda</a>
+  <a href="/iletisim">İletişim</a>
+  {% if has_campaigns() %}<a href="/kampanyalar">Kampanyalar</a>{% endif %}
+  <a href="/iletisim?tur=kesif#teklif">Ücretsiz keşif talebi</a>
+  <a class="admin-link" href="/admin">Admin</a>
+</nav>
+<main>{% block content %}{% endblock %}</main>
+<footer><div class="wrap foot">
+  <div><strong>PALAS GROUP</strong>{% if ADDRESS %}<br><small>{{ ADDRESS }}</small>{% endif %}<p>Kocaeli ve İstanbul'da, işinizi baştan sona yanınızda olarak yapıyoruz. Bir sorunuz varsa çekinmeyin.</p></div>
+  <div>Bizi arayın: <a href="tel:+{{ WA }}">{{ PHONE }}</a><br><a href="/bolge/istanbul">İstanbul</a> · <a href="/bolge/kocaeli">Kocaeli</a> · <a href="/iletisim">İletişim</a> · <a href="/hakkimizda">Hakkımızda</a> · <a href="/kvkk">KVKK</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></div>
+</div></footer>
+<aside aria-label="WhatsApp"><a class="wa" href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">WhatsApp'tan yazın</a></aside>
+<nav class="mbar" aria-label="Hızlı iletişim"><a href="tel:+{{ WA }}">📞 Ara</a><a href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="k" href="/iletisim?tur=kesif#teklif">Ücretsiz keşif iste</a></nav>
+<script>
+const bs=document.querySelectorAll(".menu-btn"),d=document.getElementById("drawer"),v=document.getElementById("veil");
+function t(o){d.classList.toggle("open",o);v.classList.toggle("open",o);bs.forEach(b=>b.setAttribute("aria-expanded",o))}
+bs.forEach(b=>b.onclick=()=>t(!d.classList.contains("open")));v.onclick=()=>t(false);
+(function(){var h=document.getElementById("hd"),on=false;function f(){var s=scrollY>90;if(s!==on){on=s;h.classList.toggle("stuck",s)}}addEventListener("scroll",f,{passive:true});f()})();
+d.querySelectorAll("a").forEach(a=>a.onclick=()=>t(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")t(false)});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,11 @@
+ANA SAYFA GİRİŞ FOTOĞRAFLARI
+============================
+Bu klasöre koyduğun fotoğraflar ana sayfanın açılışında arka plan olarak görünür.
+Kod değiştirmen gerekmez, sayfayı yenilemen yeter.
+
+- Biçim: .jpg, .jpeg, .webp veya .png
+- En fazla 5 fotoğraf kullanılır (dosya adına göre sıralı: 1-boya.jpg, 2-celik.jpg ...). Birden fazlaysa yavaşça geçiş yapar.
+- Boyut: yatay, yaklaşık 1920 piksel genişlik, her biri 400 KB civarı (büyük dosya siteyi yavaşlatır).
+- En iyisi KENDİ işlerinizin fotoğraflarıdır. Hazır (stok) fotoğraf kullanacaksan Unsplash veya Pexels gibi
+  ticari kullanıma izin veren sitelerden indir ve "PALAS'ın yaptığı iş" diye sunma.
+- Klasör boşsa giriş sade, koyu bir arka planla açılır.

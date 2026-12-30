@@ -1,0 +1,37 @@
+{% extends "admin_base.html" %}
+{% block title %}Müşteri talepleri{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h2>Müşteri talepleri</h2>
+
+  <form class="filters" method="get">
+    <select name="division" aria-label="Bölüm"><option value="">Tüm bölümler</option>
+      {% for d, label in DIVISIONS.items() %}<option value="{{ d }}"{% if f_div == d %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="status" aria-label="Durum"><option value="">Tüm durumlar</option>
+      {% for s in statuses %}<option{% if f_status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <button class="btn" type="submit" style="padding:8px 16px">Filtrele</button>
+  </form>
+
+  {% if leads %}<div class="scroll"><table>
+    <tr><th>Tarih</th><th>Ad</th><th>Telefon</th><th>Bölüm</th><th>Hizmet</th><th>Kaynak</th><th>Durum</th><th>Takip</th><th></th></tr>
+    {% for l in leads %}<tr>
+      <td>{{ l.created[:16] }}</td><td>{{ l.name }}</td><td><a href="tel:{{ l.phone }}">{{ l.phone }}</a></td>
+      <td>{{ DIVISIONS[l.division] }}</td><td>{{ l.service }}</td><td>{{ l.source }}</td>
+      <td>{{ l.status }}</td><td>{{ l.followup }}</td>
+      <td><a href="/admin/talepler/{{ l.id }}">Aç</a></td>
+    </tr>{% endfor %}
+  </table></div>
+  {% else %}<p class="empty">Bu filtreyle talep yok.</p>{% endif %}
+
+  <h3 id="yeni" style="margin:34px 0 10px">Telefon veya WhatsApp'tan gelen talebi elle ekle</h3>
+  <form class="stack" method="post" action="/admin/talepler/yeni">
+    <label>Ad soyad <input name="name" required maxlength="100"></label>
+    <label>Telefon <input name="phone" type="tel" required maxlength="30"></label>
+    <label>Hizmet <select name="service">{% for c in cats %}<option>{{ c.name }}</option>{% endfor %}</select></label>
+    <label>Semt <input name="district" maxlength="100"></label>
+    <label>Kaynak <select name="source">{% for s in sources %}<option>{{ s }}</option>{% endfor %}</select></label>
+    <label>Not <textarea name="message" rows="2" maxlength="1000"></textarea></label>
+    <button class="btn" type="submit">Kaydet</button>
+  </form>
+</div></section>
+{% endblock %}

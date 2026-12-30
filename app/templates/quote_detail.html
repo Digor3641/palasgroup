@@ -1,0 +1,54 @@
+{% extends "admin_base.html" %}
+{% block title %}Teklif #{{ q.id }}{% endblock %}
+{% block content %}
+<p><a href="/admin/teklifler">← Teklifler</a></p>
+<h2>{{ q.title }} <span class="pill">{{ q.status }}</span></h2>
+<p class="empty">Müşteri: {{ q.customer or '-' }}{% if project_id %} · <a href="/admin/projeler/{{ project_id }}">Projeyi aç</a>{% endif %}</p>
+
+<div class="kpis">
+  {% if items %}
+  <div class="kpi"><small>Ara toplam</small><b>{{ sub|tl }}</b></div>
+  <div class="kpi"><small>KDV (%{{ q.vat_rate }})</small><b>{{ vat_amt|tl }}</b></div>
+  {% endif %}
+  <div class="kpi"><small>Genel toplam</small><b>{{ q.amount|tl }}</b></div>
+  {% if role == 'admin' and items %}
+  <div class="kpi"><small>Tahmini maliyet</small><b>{{ est_cost|tl if est_cost else '-' }}</b></div>
+  <div class="kpi"><small>Tahmini kâr marjı</small><b class="{{ 'up' if margin is not none and margin >= 15 else 'down' if margin is not none else 'flat' }}">{{ ('%' ~ margin) if margin is not none else 'maliyet girilmedi' }}</b></div>
+  {% endif %}
+</div>
+
+{% if not items %}<p class="empty">Bu teklif toplu tutarla hazırlanmış. Kalem kalem hazırlamak için aşağıdan kalem ekleyebilirsin (tutar kalemlerden hesaplanır).</p>{% endif %}
+{% if not editable %}<p class="empty">Bu teklif müşteriye gönderildiği için kalemleri kilitli.</p>{% endif %}
+
+{% if items %}<div class="scroll"><table>
+  <tr><th>Tür</th><th>Açıklama</th><th>Miktar</th><th>Birim fiyat</th><th>Tutar</th>{% if role == 'admin' %}<th>Birim maliyet</th><th>Maliyet</th>{% endif %}<th></th></tr>
+  {% for i in items %}<tr><td>{{ i.kind }}</td><td>{{ i.description }}</td><td>{{ i.qty }} {{ i.unit }}</td><td>{{ i.unit_price|tl }}</td><td>{{ i.total|tl }}</td>
+    {% if role == 'admin' %}<td>{{ i.unit_cost|tl if i.unit_cost else '-' }}</td><td>{{ i.cost_total|tl if i.cost_total else '-' }}</td>{% endif %}
+    <td>{% if editable %}<form method="post" action="/admin/teklifler/{{ q.id }}/kalem/{{ i.id }}/sil"><button class="btn danger" type="submit">Sil</button></form>{% endif %}</td></tr>{% endfor %}
+</table></div>{% endif %}
+
+{% if editable %}
+<div class="grid2" style="margin-top:20px">
+  <div class="pnl"><h3>Kalem ekle</h3>
+    <form class="stack" method="post" action="/admin/teklifler/{{ q.id }}/kalem">
+      <label>Tür <select name="kind">{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select></label>
+      <label>Açıklama <input name="description" required maxlength="200" placeholder="Örn. İç cephe boya, 2 kat"></label>
+      <label>Miktar <input name="qty" value="1" inputmode="decimal"></label>
+      <label>Birim <input name="unit" value="m²" maxlength="20"></label>
+      <label>Birim satış fiyatı (₺) <input name="unit_price" required inputmode="decimal"></label>
+      {% if role == 'admin' %}<label>Birim tahmini maliyet (₺, isteğe bağlı) <input name="unit_cost" inputmode="decimal"></label>{% endif %}
+      <button class="btn" type="submit">Ekle</button>
+    </form></div>
+  <div class="pnl"><h3>KDV oranı</h3>
+    <form class="row" method="post" action="/admin/teklifler/{{ q.id }}/kdv">
+      <input type="number" name="vat_rate" min="0" max="30" value="{{ q.vat_rate }}" style="width:100px" aria-label="KDV oranı">
+      <button class="btn" type="submit">Kaydet</button></form>
+    <p class="empty" style="font-size:.85rem;margin-top:8px">Doğru KDV oranını muhasebecinle belirle. 0 yazarsan KDV eklenmez.</p></div>
+</div>
+{% endif %}
+
+<p style="margin-top:20px">
+  {% if q.status != 'taslak' or role == 'admin' %}<a class="btn" href="/admin/teklifler/{{ q.id }}/yazdir" target="_blank">Müşteri teklifini yazdır / PDF</a>
+  {% else %}<span class="empty">Müşteri çıktısı, teklif yönetici tarafından onaylanıp gönderildikten sonra alınabilir.</span>{% endif %}
+</p>
+{% endblock %}

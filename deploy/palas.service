@@ -1,0 +1,17 @@
+[Unit]
+Description=PALAS GROUP web sitesi
+After=network.target
+
+[Service]
+User=palas
+WorkingDirectory=/opt/palas
+EnvironmentFile=/opt/palas/.env
+# SQLite ve bellek içi giriş sınırı için tek işçi (worker) kullanılır
+ExecStart=/opt/palas/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

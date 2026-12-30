@@ -1,0 +1,32 @@
+{% extends "admin_base.html" %}
+{% block title %}Büyüme analizi{% endblock %}
+{% block content %}
+<h2>Büyüme analizi</h2>
+<p class="empty">Müşteri nereden geliyor, kaça mal oluyor, hangisi para getiriyor? Aşağıdaki tablo, seçilen ayda gelen taleplerin bugüne kadarki sonucunu gösterir. Reklam linklerine <code>?utm_source=google</code> veya <code>?utm_source=meta</code> eklersen kaynak otomatik kaydedilir (Google ve Meta linklerindeki gclid/fbclid de tanınır).</p>
+<form class="filters" method="get"><input type="month" name="ay" value="{{ month }}" style="width:auto" aria-label="Ay"><button class="btn" type="submit" style="padding:8px 16px">Göster</button></form>
+
+<div class="kpis">
+  <div class="kpi"><small>Talep</small><b>{{ funnel.leads }}</b></div>
+  <div class="kpi"><small>Teklif hazırlanan</small><b>{{ funnel.quotes }}</b><em class="flat">%{{ funnel.q_pct }}</em></div>
+  <div class="kpi"><small>Kazanılan</small><b>{{ funnel.won }}</b><em class="flat">%{{ funnel.w_pct }}</em></div>
+</div>
+
+<div class="pnl" style="margin-bottom:14px"><h3>Kanal performansı</h3>
+  {% if rows %}<div class="scroll"><table>
+    <tr><th>Kaynak</th><th>Talep</th><th>Teklif</th><th>Kazanılan</th><th>Harcama</th><th>Talep başı</th><th>Kazanç başı</th><th>Tahsil edilen</th><th>Getiri (x)</th></tr>
+    {% for r in rows %}<tr><td>{{ r.source }}</td><td>{{ r.leads }}</td><td>{{ r.quotes }}</td><td>{{ r.won }}</td>
+      <td>{{ r.spend|tl if r.spend else '-' }}</td><td>{{ r.cpl|tl if r.cpl is not none else '-' }}</td><td>{{ r.cac|tl if r.cac is not none else '-' }}</td>
+      <td>{{ r.revenue|tl if r.revenue else '-' }}</td><td>{{ r.roas if r.roas is not none else '-' }}</td></tr>{% endfor %}
+  </table></div>
+  <p class="empty" style="font-size:.8rem;margin-top:8px">Getiri = tahsil edilen tutar ÷ reklam harcaması. Harcama sadece kanal seçilerek girilen reklam giderlerinden gelir. Küçük sayılarla kesin sonuç çıkarma, 20-30 talepten az veride rakamlar yanıltıcı olur.</p>
+  {% else %}<p class="empty">Bu ay talep yok.</p>{% endif %}</div>
+
+<div class="grid2">
+  <div class="pnl"><h3>Bölgelere göre talep</h3>
+    {% if districts %}<table class="mini">{% for d in districts %}<tr><td>{{ d.name }}</td><td>{{ d.n }} talep</td><td>{{ d.won }} kazanılan</td></tr>{% endfor %}</table>
+    {% else %}<p class="empty">Veri yok.</p>{% endif %}</div>
+  <div class="pnl"><h3>Kampanyalara göre talep</h3>
+    {% if campaigns %}<table class="mini">{% for k, n in campaigns %}<tr><td>{{ k }}</td><td>{{ n }} talep</td></tr>{% endfor %}</table>
+    {% else %}<p class="empty">Henüz kampanya etiketli talep yok.</p>{% endif %}</div>
+</div>
+{% endblock %}

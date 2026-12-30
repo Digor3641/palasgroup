@@ -1,0 +1,44 @@
+{% extends "admin_base.html" %}
+{% block title %}AI Core{% endblock %}
+{% block content %}
+<h2>AI Core: ajanlar ve onay kuyruğu</h2>
+<p class="empty">Ajanlar sadece <b>öneri</b> hazırlar. Para harcamaz, mesaj göndermez, paylaşım yapmaz, fiyat vermez. Dışarıyı ilgilendiren işleri (mesaj, reklam, paylaşım) sen yaparsın ve "Yaptım" dersin. Önce/sonra yayın merkezi ve yorum botu ayrı çalışır (menüde "Yayın merkezi" ve "Yorum botu"): oradaki paylaşımlar senin onayınla veya .env'deki AUTO_PUBLISH ayarınla otomatik yapılır.</p>
+<div class="row" style="margin:10px 0 18px">
+  <form method="post" action="/admin/ai/calistir"><button class="btn" type="submit">Ajanları şimdi çalıştır</button></form>
+  <span class="empty">Reklam günlük üst sınırı: <b>{{ (cap ~ ' ₺') if cap else 'tanımlı değil (AD_DAILY_CAP_TL)' }}</b></span>
+</div>
+
+<div class="pnl" style="margin-bottom:18px"><h3>Dil modeli (isteğe bağlı, ücretsiz seçenekler)</h3>
+  <p>Durum: <b>{{ llm.provider }}</b> · {{ 'hazır' if llm.ready else 'kapalı (ajanlar şablonla çalışıyor)' }} · bugünkü çağrı: {{ llm.used }}/{{ llm.cap }}</p>
+  <p class="empty" style="font-size:.85rem">Dil modeline sadece kişisel veri içermeyen metinler gider (hizmet adı, toplam sayılar). Telefon, e-posta ve bağlantı benzeri içerik kodda engellenir. Müşteri adı, mesajı ve tutarlar hiçbir zaman gönderilmez.</p>
+  <form method="post" action="/admin/ai/llm-test"><button class="btn alt" type="submit" style="padding:6px 14px">Bağlantıyı dene</button></form></div>
+
+<div class="grid" style="margin-bottom:22px">
+  {% for a in agents %}<div class="card pad" style="padding:14px">
+    <b>{{ a.name }}</b> <span class="pill">{{ 'açık' if a.enabled else 'kapalı' }}</span>
+    <p class="empty" style="font-size:.88rem;margin:6px 0">{{ a.role }}</p>
+    <small class="empty">Bekleyen: {{ a.pending }}{% if a.last_run %} · son çalışma {{ a.last_run }}{% endif %}</small>
+    <form method="post" action="/admin/ai/ajan/{{ a.key }}/degistir" style="margin-top:8px"><button class="btn alt" type="submit" style="padding:5px 12px;font-size:.85rem">{{ 'Kapat' if a.enabled else 'Aç' }}</button></form>
+  </div>{% endfor %}
+</div>
+
+<h3 style="margin-bottom:10px">Onay bekleyenler ({{ pend|length }})</h3>
+{% for t in pend %}<div class="pnl" style="margin-bottom:12px">
+  <span class="pill">{{ names[t.agent] }}</span> <span class="pill">risk: {{ t.risk }}</span>
+  <h3 style="margin:8px 0">{{ t.title }}</h3>
+  {% if t.p.text %}<pre style="white-space:pre-wrap;font:inherit;margin:0 0 10px">{{ t.p.text }}</pre>
+  {% elif t.p.media_id %}<p class="empty">Bu medyadan içerik planına taslak eklenecek.</p>{% endif %}
+  <div class="row">
+    {% if t.p.wa and t.p.wa.startswith('https://wa.me/') %}<a class="btn alt" href="{{ t.p.wa }}" target="_blank" rel="noopener">WhatsApp'ta aç (göndermeyi sen yaparsın)</a>{% endif %}
+    <form method="post" action="/admin/ai/gorev/{{ t.id }}/onayla"><button class="btn" type="submit">{{ 'Yaptım' if t.kind in manual else 'Onayla ve uygula' }}</button></form>
+    <form method="post" action="/admin/ai/gorev/{{ t.id }}/reddet"><button class="btn danger" type="submit">Reddet</button></form>
+  </div>
+</div>{% else %}<p class="empty">Onay bekleyen öneri yok. "Ajanları şimdi çalıştır" ile kontrol ettirebilirsin.</p>{% endfor %}
+
+{% if done %}<h3 style="margin:24px 0 10px">Son kararlar</h3><div class="scroll"><table class="mini">
+  {% for t in done %}<tr><td>{{ names[t.agent] }}</td><td>{{ t.title }}</td><td><span class="pill">{{ t.status }}</span></td><td class="empty">{{ t.decided_at }}</td></tr>{% endfor %}</table></div>{% endif %}
+
+<h3 style="margin:24px 0 10px">İşlem kaydı</h3>
+{% if logs %}<div class="scroll"><table class="mini">{% for l in logs %}<tr><td class="empty">{{ l.created[5:16] }}</td><td>{{ l.agent }}</td><td>{{ l.action }}</td><td>{{ l.detail }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="empty">Henüz kayıt yok.</p>{% endif %}
+{% endblock %}

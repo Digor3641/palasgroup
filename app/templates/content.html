@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+{% block title %}İçerik planı{% endblock %}
+{% block content %}
+<h2>Sosyal medya içerik planı</h2>
+<p class="empty">Paylaşımlarını planla, takip et. Aşağıdaki taslaklar hazır şablondur (yapay zekâ değil): [köşeli parantezleri] kendi cümlelerinle doldur. Paylaşımı Instagram'da sen yaparsın, bağlantıyı buraya kaydedersin.</p>
+
+{% if ready %}<div class="pnl" style="margin-bottom:14px"><h3>Paylaşım bekleyen tamamlanmış projeler</h3>
+  <ul class="sug">{% for p in ready %}<li><a href="/admin/projeler/{{ p.id }}">{{ p.name }}</a> için önce/sonra gönderisi hazırlanabilir.</li>{% endfor %}</ul></div>{% endif %}
+
+<div class="grid2">
+  <div class="pnl"><h3>1) Taslak oluştur</h3>
+    <form class="stack" method="get" action="/admin/icerik-plani">
+      <label>Gönderi türü <select name="kind">{% for k, v in kinds.items() %}<option value="{{ k }}"{% if k == f_kind %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+      <label>Hizmet <select name="service">{% for c in cats %}<option{% if c.name == f_service %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+      <label>İlçe <input name="district" value="{{ f_district }}" maxlength="60" placeholder="Örn. Gebze"></label>
+      <button class="btn" type="submit">Taslak üret</button>
+    </form></div>
+  <div class="pnl"><h3>2) Plana ekle</h3>
+    <form class="stack" method="post" action="/admin/icerik-plani/yeni">
+      <label>Tarih <input type="date" name="post_date" value="{{ today }}"></label>
+      <label>Platform <select name="platform">{% for p in platforms %}<option>{{ p }}</option>{% endfor %}</select></label>
+      <input type="hidden" name="kind" value="{{ f_kind }}">
+      <label>Başlık (kendin için) <input name="title" required maxlength="150" placeholder="Örn. Gebze daire boya, önce/sonra"></label>
+      <label>Metin <textarea name="caption" rows="7" maxlength="2000">{{ draft }}</textarea></label>
+      <button class="btn" type="submit">Plana ekle</button>
+    </form></div>
+</div>
+
+<h3 style="margin:26px 0 10px">Plan</h3>
+{% if posts %}<div class="scroll"><table>
+  <tr><th>Tarih</th><th>Platform</th><th>Tür</th><th>Başlık</th><th>Durum / bağlantı</th><th></th></tr>
+  {% for p in posts %}<tr><td>{{ p.post_date }}</td><td>{{ p.platform }}</td><td>{{ p.kind }}</td>
+    <td>{% if p.m_kind == 'image' %}<img src="{{ p.m_url }}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px;float:left;margin-right:8px">{% elif p.m_kind == 'video' %}<span class="pill">video</span> {% endif %}<b>{{ p.title }}</b><details><summary class="empty">Metni göster</summary><pre style="white-space:pre-wrap;font:inherit">{{ p.caption }}</pre></details></td>
+    <td><form method="post" action="/admin/icerik-plani/{{ p.id }}/durum" style="display:grid;gap:6px;min-width:200px">
+      <select name="status" aria-label="Durum">{% for s in post_statuses %}<option{% if s == p.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      <input name="link" value="{{ p.link }}" placeholder="Paylaşım bağlantısı (https://...)" aria-label="Bağlantı">
+      <button class="btn" type="submit" style="padding:6px 12px">Kaydet</button></form></td>
+    <td><form method="post" action="/admin/icerik-plani/{{ p.id }}/sil" onsubmit="return confirm('Silinsin mi?')"><button class="btn danger" type="submit">Sil</button></form></td></tr>{% endfor %}
+</table></div>{% else %}<p class="empty">Plan boş.</p>{% endif %}
+{% endblock %}

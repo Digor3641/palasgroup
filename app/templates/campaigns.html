@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Kampanyalar | PALAS GROUP{% endblock %}
+{% block desc %}PALAS GROUP güncel kampanyalar.{% endblock %}
+{% block content %}
+<section><div class="wrap">
+  <h1>Kampanyalar</h1>
+  {% if rows %}<div class="camp-grid">
+    {% for c in rows %}<article class="card">
+      {% if c.url %}<img src="{{ c.url }}" alt="{{ c.alt }}" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/10;object-fit:cover">{% endif %}
+      <div class="pad"><h3>{{ c.title }}</h3>{% if c.subtitle %}<p>{{ c.subtitle }}</p>{% endif %}
+        {% if c.link %}<a class="btn" href="{{ c.link }}">{{ c.button or 'Detaylı Bilgi' }}</a>{% endif %}</div>
+    </article>{% endfor %}
+  </div>
+  {% else %}<p class="empty">Şu anda geçerli bir kampanyamız yok.</p>{% endif %}
+</div></section>
+{% set next_page = '/' %}{% include "_quote.html" %}
+{% endblock %}
