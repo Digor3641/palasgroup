@@ -1,3 +1,6 @@
+.env.*
+render.env
+!.env.example
 .env
 *.db
 .venv/
