@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% block title %}{{ cat.name }} | PALAS GROUP - Kocaeli ve İstanbul{% endblock %}
-{% block desc %}{{ cat.name }} işleri: Kocaeli ve İstanbul'da yaptığımız çalışmalar, önce ve sonra fotoğrafları. Ücretsiz keşif için PALAS GROUP.{% endblock %}
+{% block title %}{{ cat.name|ad }} | PALAS GROUP - İstanbul ve Kocaeli{% endblock %}
+{% block desc %}{{ cat.name|ad }} ({{ cat.name }}): İstanbul Anadolu Yakası ve Kocaeli'de {{ DIV_INFO[cat.division].tagline }}. Keşif ve yazılı teklif.{% endblock %}
 {% block content %}
 <section><div class="wrap">
-  <h1>{{ cat.name }}</h1>
+  <p class="eyebrow"><a href="/{{ cat.division }}">{{ DIVISIONS[cat.division] }}</a></p>
+  <h1>{{ cat.name|ad }}</h1>
+  <p class="lead">{{ cat.name|ad }} ihtiyacınızı yerinde değerlendiriyor, kapsamı ve malzemeyi belirleyip yazılı teklif sunuyoruz.</p>
   {% if showcases %}{% include "_showcase.html" %}{% endif %}
   {% if items %}{% include "_media.html" %}
-  {% elif not showcases %}<p class="empty">Bu bölüme yaptığımız işleri çok yakında ekleyeceğiz.</p>{% endif %}
-  <p style="margin-top:28px"><a class="btn" href="/#teklif">Bu iş için keşif iste</a></p>
+  {% elif not showcases %}{% with konsept_div=[cat.division] %}{% include "_konsept.html" %}{% endwith %}{% endif %}
 </div></section>
+{% set next_page = '/hizmet/' ~ cat.slug %}{% set secili = cat.name %}{% include "_quote.html" %}
 {% endblock %}

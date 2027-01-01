@@ -7,7 +7,7 @@
   <form class="search-form" action="/ara" method="get"><input name="q" type="search" value="{{ q }}" maxlength="80" placeholder="Hizmet, proje veya anahtar kelime…" aria-label="Aranan"><button class="btn" type="submit">Ara</button></form>
   {% if q %}
     {% if cats or media_rows %}
-      {% if cats %}<h3>Hizmetler</h3><div class="grid">{% for c in cats %}<div class="card"><div class="pad"><h3><a href="/hizmet/{{ c.slug }}" style="text-decoration:none;color:inherit">{{ c.name }}</a></h3><small class="empty">{{ DIVISIONS[c.division] }}</small><br><a class="btn alt" href="/hizmet/{{ c.slug }}">Aç →</a></div></div>{% endfor %}</div>{% endif %}
+      {% if cats %}<h3>Hizmetler</h3><div class="grid">{% for c in cats %}<div class="card"><div class="pad"><h3><a href="/hizmet/{{ c.slug }}" style="text-decoration:none;color:inherit">{{ c.name|ad }}</a></h3><small class="empty">{{ DIVISIONS[c.division] }}</small><br><a class="btn alt" href="/hizmet/{{ c.slug }}">Aç →</a></div></div>{% endfor %}</div>{% endif %}
       {% if media_rows %}<h3 style="margin-top:26px">Projeler ve çalışmalar</h3>{% with items=media_rows %}{% include "_media.html" %}{% endwith %}{% endif %}
     {% else %}<p class="empty">"{{ q }}" için sonuç bulamadık. Başka bir kelime deneyebilir ya da bize doğrudan yazabilirsiniz.</p>
       <p><a class="btn" href="/iletisim?tur=teklif#teklif">Teklif isteyin</a> <a class="btn alt" href="/hizmetler">Tüm hizmetler</a></p>{% endif %}

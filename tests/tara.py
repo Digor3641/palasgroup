@@ -33,7 +33,7 @@ with sync_playwright() as p:
             if pg.evaluate("document.documentElement.scrollWidth>innerWidth"): bulgu.append(f"yatay taşma {w}px: {u}")
     pg.goto(BASE + "/")
     pg.fill("#teklif input[name=name]", "Deneme Kişi"); pg.fill("#teklif input[name=phone]", "05320000000")
-    pg.select_option("#teklif select[name=service]", "Şap"); pg.click("#teklif button[type=submit]")
+    pg.select_option("#teklif select[name=service]", "Şap"); pg.fill("#teklif input[name=district]", "Gebze"); pg.click("#teklif button[type=submit]")
     pg.wait_for_load_state("networkidle")
     print("form:", "tamam" if pg.locator("#teklif .ok").count() else "BAŞARISIZ")
     if AXE:

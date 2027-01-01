@@ -24,6 +24,8 @@ services:
         sync: false
       - key: WA_NUMBER
         sync: false
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
       - key: AUTO_PUBLISH
         value: "0"
       - key: AUTO_REPLY

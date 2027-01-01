@@ -15,22 +15,19 @@
 {% if SITE %}<meta property="og:url" content="{{ SITE }}{{ request.url.path }}">{% endif %}
 <meta name="twitter:card" content="summary_large_image">
 {% set _og = (portal_items('slides') or [None])[0] %}{% if _og and _og.url and SITE %}<meta property="og:image" content="{{ SITE }}{{ _og.url }}">{% endif %}
-<meta name="theme-color" content="#1d3a2c">
+<meta name="theme-color" content="#173526">
+{% if GOOGLE_VERIFY %}<meta name="google-site-verification" content="{{ GOOGLE_VERIFY }}">{% endif %}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"GeneralContractor","name":"PALAS GROUP"{% if SITE %},"url":"{{ SITE }}/"{% endif %},"telephone":"+{{ WA }}","areaServed":["Kocaeli","İstanbul"]{% if ADDRESS %},"address":"{{ ADDRESS|e }}"{% endif %}}
 </script>
 <link rel="stylesheet" href="/static/style.css">
-{% block head_extra %}{% endblock %}
-<link rel="stylesheet" href="/static/insan.css">
-<link rel="stylesheet" href="/static/portal.css">
-<link rel="stylesheet" href="/static/tema.css">
-<link rel="stylesheet" href="/static/yeni.css">
+<link rel="stylesheet" href="/static/kurumsal.css">
 </head>
 <body class="{% block body_class %}{% endblock %}">
 <aside class="hd-bar" aria-label="Bölge ve kurumsal bağlantılar"><div class="wrap hd-barrow">
   <span>{{ ico("pin") }} İstanbul · Kocaeli hizmet bölgemiz</span>
   <span class="hd-promise">Ücretsiz keşif · Yazılı net fiyat</span>
-  <nav aria-label="Kurumsal"><a href="/projelerimiz">Referans projeler</a><a href="/hakkimizda">Hakkımızda</a><a href="/iletisim">İletişim</a>{% if has_campaigns() %}<a href="/kampanyalar">Kampanyalar</a>{% endif %}<a href="/admin">Yönetici girişi</a></nav>
+  <nav aria-label="Kurumsal"><a href="/projelerimiz">Referans projeler</a><a href="/hakkimizda">Hakkımızda</a><a href="/iletisim">İletişim</a>{% if has_campaigns() %}<a href="/kampanyalar">Kampanyalar</a>{% endif %}</nav>
 </div></aside>
 {% set groups = menu() %}
 <header class="hd" id="hd">
@@ -39,9 +36,9 @@
     <a class="hd-logo" href="/"><span class="mark" aria-hidden="true">PG</span><span class="lt"><b>PALAS GROUP</b><small>İNŞAAT · ÇELİK VE MÜHENDİSLİK</small></span></a>
     <form class="hd-search" action="/ara" method="get" role="search"><input name="q" type="search" maxlength="80" placeholder="Hizmet, proje veya anahtar kelime ara…" aria-label="Sitede ara" autocomplete="off"><button type="submit" aria-label="Ara">{{ ico("search") }}</button></form>
     <div class="hd-act">
-      <a class="hd-call" href="tel:+{{ WA }}">{{ ico("phone") }}<span><small>Hemen ara</small><b>{{ PHONE }}</b></span></a>
-      <a class="hd-wa" href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">{{ ico("chat") }}<span>WhatsApp</span></a>
-      <a class="btn gold hd-cta" href="/iletisim?tur=kesif#teklif">Ücretsiz keşif iste</a>
+      <a class="hd-call" href="tel:+{{ WA }}">{{ ico("phone") }}<span><small>Bize Ulaşın</small><b>{{ PHONE }}</b></span></a>
+      <a class="hd-wa" href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">{{ ico("chat") }}<span>WhatsApp İletişim</span></a>
+      <a class="btn gold hd-cta" href="/iletisim?tur=kesif#teklif">Ücretsiz Keşif Talebi</a>
     </div>
   </div>
   <nav class="hd-cats" aria-label="Hizmetler"><div class="wrap hd-catsrow">
@@ -49,7 +46,7 @@
     {% for d, label in DIVISIONS.items() %}<div class="mg"><a class="mg-t{{ ' on' if request.url.path == '/' ~ d }}" href="/{{ d }}"><i aria-hidden="true">{{ ico(DIV_ICON[d]) }}</i>{{ label }}</a>
       <div class="mega" role="group" aria-label="{{ label }}"><div class="mega-in">
         <p class="mega-h"><b>{{ label }}</b><small>{{ DIV_INFO[d].tagline }}</small></p>
-        <ul>{% for c in groups[d] %}<li><a href="/hizmet/{{ c.slug }}"><i aria-hidden="true">{{ ico(cat_icon(c)) }}</i>{{ c.name }}</a></li>{% endfor %}</ul>
+        <ul>{% for c in groups[d] %}<li><a href="/hizmet/{{ c.slug }}"><i aria-hidden="true">{{ ico(cat_icon(c)) }}</i>{{ c.name|ad }}</a></li>{% endfor %}</ul>
         <a class="mega-all" href="/{{ d }}">{{ label }} sayfasına git ›</a>
       </div></div></div>{% endfor %}
     {% if has_campaigns() %}<a class="mg-t hot" href="/kampanyalar"><i aria-hidden="true">🏷️</i>Kampanyalar</a>{% endif %}
@@ -58,31 +55,41 @@
 <div id="veil"></div>
 {% set groups = menu() %}
 <nav id="drawer" aria-label="Ana menü">
-  <a href="/">Ana sayfa</a>
-  <a href="/hizmetler">Tüm hizmetler</a>
+  <div class="dr-head"><a class="hd-logo" href="/"><span class="mark" aria-hidden="true">PG</span><span class="lt"><b>PALAS GROUP</b><small>İNŞAAT · ÇELİK · MÜHENDİSLİK</small></span></a>
+    <button class="dr-close" type="button" aria-label="Menüyü kapat">×</button></div>
+  <p class="dr-hero">Geleceği Sağlam Temellerle İnşa Ediyoruz.</p>
+  <a class="dr-row{{ ' on' if request.url.path == '/' }}" href="/">{{ ico("🏠") }}<span>Ana Sayfa</span></a>
+  <details name="dr"><summary class="dr-row">{{ ico("building") }}<span>Kurumsal</span></summary>
+    <ul><li><a href="/hakkimizda">Hakkımızda</a></li><li><a href="/hakkimizda#vizyon">Vizyonumuz</a></li><li><a href="/hakkimizda#ilkeler">Çalışma Prensiplerimiz</a></li></ul></details>
   {% for d, label in DIVISIONS.items() %}
-    <a class="nav-head" href="/{{ d }}">{{ label }}</a>
-    {% for c in groups[d] %}<a class="nav-sub" href="/hizmet/{{ c.slug }}">{{ c.name }}</a>{% endfor %}
+  <details name="dr" class="dr-div"><summary>{{ ico(DIV_ICON[d]) }}<span><b>{{ label }}</b><small>{{ DIV_INFO[d].tagline }}</small></span></summary>
+    {% if d == 'living' %}<img src="/static/konsept/dekoratif.jpg" alt="" loading="lazy">{% endif %}
+    <ul>{% for ad, slug in DIV_INFO[d].links %}<li><a href="{{ '/hizmet/' ~ slug if slug else '/' ~ d ~ '#hizmetler' }}">{{ ad }}</a></li>{% endfor %}
+      <li><a class="dr-all" href="/{{ d }}">Tümünü görün</a></li></ul></details>
   {% endfor %}
-  <a href="/projelerimiz">Projelerimiz</a>
-  <a href="/hakkimizda">Hakkımızda</a>
-  <a href="/iletisim">İletişim</a>
-  {% if has_campaigns() %}<a href="/kampanyalar">Kampanyalar</a>{% endif %}
-  <a href="/iletisim?tur=kesif#teklif">Ücretsiz keşif talebi</a>
-  <a class="admin-link" href="/admin">Admin</a>
+  <a class="dr-row" href="/projelerimiz">{{ ico("briefcase") }}<span>Projeler ve Uygulamalar</span></a>
+  {% if has_campaigns() %}<a class="dr-row" href="/kampanyalar">{{ ico("award") }}<span>Kampanyalar</span></a>{% endif %}
+  <a class="dr-row" href="/iletisim">{{ ico("phone") }}<span>İletişim</span></a>
+  <a class="btn dr-cta" href="/iletisim?tur=kesif#teklif">{{ ico("clipboard") }} Ücretsiz Keşif ve Teklif Talebi</a>
+  <div class="dr-trust"><span>{{ ico("shield") }}Güvenilir Hizmet</span><span>{{ ico("helmet") }}Uzman Ekip</span><span>{{ ico("award") }}Kaliteli Uygulama</span></div>
 </nav>
 <main>{% block content %}{% endblock %}</main>
 <footer><div class="wrap foot">
-  <div><strong>PALAS GROUP</strong>{% if ADDRESS %}<br><small>{{ ADDRESS }}</small>{% endif %}<p>Kocaeli ve İstanbul'da, işinizi baştan sona yanınızda olarak yapıyoruz. Bir sorunuz varsa çekinmeyin.</p></div>
-  <div>Bizi arayın: <a href="tel:+{{ WA }}">{{ PHONE }}</a><br><a href="/bolge/istanbul">İstanbul</a> · <a href="/bolge/kocaeli">Kocaeli</a> · <a href="/iletisim">İletişim</a> · <a href="/hakkimizda">Hakkımızda</a> · <a href="/kvkk">KVKK</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></div>
+  <span class="mark" aria-hidden="true">PG</span>
+  <strong>PALAS GROUP</strong><span class="ft-sub">İNŞAAT · ÇELİK · MÜHENDİSLİK</span>
+  <p class="ft-slogan">Geleceği Sağlam Temellerle İnşa Ediyoruz.</p>
+  <p>Profesyonel yaklaşım, nitelikli işçilik ve güvene dayalı iş ortaklıkları.</p>
+  <p>İstanbul Anadolu Yakası · Kocaeli{% if ADDRESS %}<br>{{ ADDRESS }}{% endif %}<br><a href="tel:+{{ WA }}">{{ PHONE }}</a></p>
+  <p class="ft-links"><a href="/kvkk">KVKK</a> · <a href="/privacy">Gizlilik Politikası</a> · <a href="/iletisim">İletişim</a> · <a href="/terms">Kullanım Koşulları</a> · <a href="/bolge/istanbul">İstanbul</a> · <a href="/bolge/kocaeli">Kocaeli</a></p>
 </div></footer>
-<aside aria-label="WhatsApp"><a class="wa" href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">WhatsApp'tan yazın</a></aside>
-<nav class="mbar" aria-label="Hızlı iletişim"><a href="tel:+{{ WA }}">📞 Ara</a><a href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">💬 WhatsApp</a><a class="k" href="/iletisim?tur=kesif#teklif">Ücretsiz keşif iste</a></nav>
+<aside aria-label="WhatsApp"><a class="wa" href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">{{ ico("chat") }} WhatsApp İletişim</a></aside>
+<nav class="mbar" aria-label="Hızlı iletişim"><a href="tel:+{{ WA }}">{{ ico("phone") }}Bize Ulaşın</a><a href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">{{ ico("chat") }}WhatsApp</a><a class="k" href="/iletisim?tur=kesif#teklif">{{ ico("clipboard") }}Keşif ve Teklif</a></nav>
 <script>
 const bs=document.querySelectorAll(".menu-btn"),d=document.getElementById("drawer"),v=document.getElementById("veil");
-function t(o){d.classList.toggle("open",o);v.classList.toggle("open",o);bs.forEach(b=>b.setAttribute("aria-expanded",o))}
+function t(o){d.classList.toggle("open",o);document.body.classList.toggle("dr-open",o);v.classList.toggle("open",o);bs.forEach(b=>b.setAttribute("aria-expanded",o))}
 bs.forEach(b=>b.onclick=()=>t(!d.classList.contains("open")));v.onclick=()=>t(false);
 (function(){var h=document.getElementById("hd"),on=false;function f(){var s=scrollY>90;if(s!==on){on=s;h.classList.toggle("stuck",s)}}addEventListener("scroll",f,{passive:true});f()})();
+d.querySelector(".dr-close").onclick=()=>t(false);
 d.querySelectorAll("a").forEach(a=>a.onclick=()=>t(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")t(false)});
 </script>

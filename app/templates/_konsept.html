@@ -1,0 +1,5 @@
+<div class="konsept">
+  <p class="lead">Endüstriyel yapılardan prestijli yaşam alanlarına kadar farklı ihtiyaçlara yönelik tasarım ve uygulama yaklaşımlarımızı keşfedin. Her projeyi kendi teknik gereksinimleri, mimari özellikleri ve müşteri beklentileri doğrultusunda değerlendiriyoruz.</p>
+  <div class="cards">{% for d in konsept_div %}<figure class="kart"><img src="/static/konsept/{{ DIV_INFO[d].photo }}.jpg" alt="{{ DIVISIONS[d] }} konsept görseli" loading="lazy" decoding="async"><span><b>{{ DIVISIONS[d] }}</b></span></figure>{% endfor %}</div>
+  <p class="note">Bu bölümde yer alan konsept görseller, tasarım ve uygulama seçeneklerini temsil etmektedir.</p>
+</div>

@@ -9,7 +9,7 @@
   <div class="svc-group">
     <h2><span aria-hidden="true">{{ ico(DIV_ICON[d]) }}</span> <a href="/{{ d }}" style="text-decoration:none;color:inherit">{{ label }}</a></h2>
     <p class="empty">{{ DIV_INFO[d].tagline }}</p>
-    <div class="grid">{% for c in groups[d] %}<div class="card"><div class="pad"><h3><a href="/hizmet/{{ c.slug }}" style="text-decoration:none;color:inherit">{{ c.name }}</a></h3><a class="btn alt" href="/hizmet/{{ c.slug }}">İşlerimiz →</a></div></div>
+    <div class="grid">{% for c in groups[d] %}<div class="card"><div class="pad"><h3><a href="/hizmet/{{ c.slug }}" style="text-decoration:none;color:inherit">{{ c.name|ad }}</a></h3><a class="btn alt" href="/hizmet/{{ c.slug }}">İnceleyin</a></div></div>
     {% else %}<p class="empty">Bu alandaki çalışma bölümlerini hazırlıyoruz.</p>{% endfor %}</div>
   </div>{% endfor %}
 </div></section>

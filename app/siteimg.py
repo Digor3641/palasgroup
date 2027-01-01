@@ -38,6 +38,9 @@ _lock = threading.RLock()
 SLOTS = {
     "industrial": ("PALAS INDUSTRIAL kapağı", "Ana sayfadaki Industrial kartı, kaydırınca çıkan çelik sahnesi ve /industrial sayfasının üstü.", 1),
     "living": ("PALAS LIVING kapağı", "Ana sayfadaki Living kartı, kaydırınca çıkan boya sahnesi ve /living sayfasının üstü.", 1),
+    "metal": ("PALAS METAL kapağı", "Ana sayfadaki Metal kartı ve /metal sayfasının üstü.", 1),
+    "engineering": ("PALAS ENGINEERING kapağı", "Ana sayfadaki Engineering kartı ve /engineering sayfasının üstü.", 1),
+    "taahhut": ("Genel Taahhüt kapağı", "Ana sayfadaki Genel Taahhüt kartı ve /taahhut sayfasının üstü.", 1),
     "process": ("Çalışma şeklimiz arka planı", "Ana sayfada \"Ne zaman ne olacağını baştan bilirsiniz\" bölümünün arkasında, soluk olarak görünür.", 1),
     "about": ("Hakkımızda sayfası", "Hakkımızda sayfasında metnin yanında görünür. Ekip ya da şantiye fotoğrafı en iyisidir.", 1),
     "contact": ("İletişim sayfası", "İletişim sayfasında görünür. Ofis, ekip ya da yaptığınız bir iş olabilir.", 1),

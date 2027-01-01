@@ -1,25 +1,47 @@
 {
  "slides": [
   {
-   "title": "Fabrika çatı, çelik konstrüksiyon ve bakım işlerinizi baştan sona biz yaparız",
-   "badge": "PALAS INDUSTRIAL",
-   "subtitle": "Ücretsiz keşif, yazılı net fiyat. İstanbul ve Kocaeli.",
-   "button": "Detayları İncele",
-   "link": "/industrial",
-   "file": "_site/slides/1798061251449-523a.jpg",
-   "alt": "Çatı çelik konstrüksiyon montajı",
-   "id": "d995e5f5",
+   "title": "Yaşam alanlarınıza değer katıyoruz",
+   "badge": "PALAS LIVING",
+   "subtitle": "",
+   "button": "Detayları İnceleyin",
+   "link": "/living",
+   "file": "_site/slides/konsept-1.jpg",
+   "alt": "PALAS LIVING konsept görseli",
+   "id": "k0000001",
    "on": true
   },
   {
-   "title": "Ev ve iş yerinizi boya, tadilat ve dekorasyonla yeniliyoruz",
-   "badge": "PALAS LIVING",
-   "subtitle": "Ücretsiz keşif, yazılı net fiyat. İstanbul ve Kocaeli.",
-   "button": "Detayları İncele",
-   "link": "/living",
-   "file": "_site/slides/1798061251450-d0b7.jpg",
-   "alt": "Dış cephe boya uygulaması",
-   "id": "32756e3c",
+   "title": "Endüstriyel yapılar ve sanayi çözümleri",
+   "badge": "PALAS INDUSTRIAL",
+   "subtitle": "",
+   "button": "Detayları İnceleyin",
+   "link": "/industrial",
+   "file": "_site/slides/konsept-2.jpg",
+   "alt": "PALAS INDUSTRIAL konsept görseli",
+   "id": "k0000002",
+   "on": true
+  },
+  {
+   "title": "Metal imalat ve yapı sistemleri",
+   "badge": "PALAS METAL",
+   "subtitle": "",
+   "button": "Detayları İnceleyin",
+   "link": "/metal",
+   "file": "_site/slides/konsept-3.jpg",
+   "alt": "PALAS METAL konsept görseli",
+   "id": "k0000003",
+   "on": true
+  },
+  {
+   "title": "Teknik planlama ve proje çözümleri",
+   "badge": "PALAS ENGINEERING",
+   "subtitle": "",
+   "button": "Detayları İnceleyin",
+   "link": "/engineering",
+   "file": "_site/slides/konsept-4.jpg",
+   "alt": "PALAS ENGINEERING konsept görseli",
+   "id": "k0000004",
    "on": true
   }
  ],
@@ -32,7 +54,7 @@
    "file": "_site/cards/1798061251450-afc7.jpg",
    "alt": "Çatı çelik konstrüksiyon montajı",
    "id": "ff199711",
-   "on": true
+   "on": false
   },
   {
    "title": "Fabrika Çatı Sistemleri",
@@ -42,7 +64,7 @@
    "file": "_site/cards/1798061251451-2c83.jpg",
    "alt": "Çatı çelik konstrüksiyon montajı",
    "id": "d253a244",
-   "on": true
+   "on": false
   },
   {
    "title": "Boya ve Dekorasyon",
@@ -52,7 +74,7 @@
    "file": "_site/cards/1798061251451-30f5.jpg",
    "alt": "Dış cephe boya uygulaması",
    "id": "50fd60ba",
-   "on": true
+   "on": false
   }
  ],
  "campaigns": [],

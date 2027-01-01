@@ -1,6 +1,6 @@
 # PALAS GROUP web sitesi (FastAPI) - v0.1
 
-Site + admin paneli tek uygulamada. Menüde (☰) en altta "Admin" bağlantısı var.
+Site + admin paneli tek uygulamada. Yönetim paneli müşteri menüsünde görünmez; adresi /admin.
 
 ## Windows'ta çalıştırma
 1. Python 3.11+ kurulu olmalı (python.org, kurarken "Add to PATH" kutusunu işaretle).
@@ -11,7 +11,7 @@ Site + admin paneli tek uygulamada. Menüde (☰) en altta "Admin" bağlantısı
 3. `.env.example` dosyasını `.env` adıyla kopyala, ADMIN_PASSWORD ve SECRET_KEY'i doldur.
 4. Çalıştır (PyCharm: run.py dosyasına sağ tık > Run; terminal: aşağıdaki komut):
    uvicorn app.main:app --reload
-5. Tarayıcıda http://127.0.0.1:8000 aç. Admin: menü ☰ > Admin.
+5. Tarayıcıda http://127.0.0.1:8000 aç. Admin: http://127.0.0.1:8000/admin
 
 ## Önemli
 - Şifre `.env` dosyasında durur, kodda yazmaz. `.env` GitHub'a yüklenmez (.gitignore).
@@ -54,7 +54,7 @@ Site + admin paneli tek uygulamada. Menüde (☰) en altta "Admin" bağlantısı
 
 ## v0.7 (Aşama 8 + 9 + açılış hikâyesi)
 - Ana sayfa: kaydırdıkça gelişen sinematik açılış (çelik iskelet çizilir, duvar boyanır, süreç adımları). Animasyonları
-  kapatma düğmesi ve "hareketi azalt" ayarına saygı var. Dosyalar: static/story.css, static/story.js.
+  kapatma düğmesi ve "hareketi azalt" ayarına saygı var. (Bu açılış sahneleri kurumsal yenilemede kaldırıldı.)
 - Aşama 8: kalem kalem teklif (KDV, tahmini maliyet, kâr marjı), müşteriye yazdırılabilir teklif, tahmini/gerçekleşen
   maliyet karşılaştırması, ödeme planı ve tahsilat takibi, yönetim raporları, Excel için CSV.
 - Aşama 9: canlıda zayıf şifreyle açılmama, başka siteden POST engeli, güvenlik başlıkları, /saglik, 404 sayfası,

@@ -1,36 +1,46 @@
 {% set groups = menu() %}
 {% set tur = request.query_params.get('tur', '') %}{% if tur not in ('teklif','proje','kesif') %}{% set tur = '' %}{% endif %}
+{% set hata = request.query_params.get('hata') %}
 <section class="tint" id="teklif"><div class="wrap quote-grid">
   <div class="quote-intro">
-    <h2>{{ {'teklif':'Teklif talebi','proje':'Proje talebi','kesif':'Keşif randevusu'}.get(tur, 'Size nasıl yardımcı olabiliriz?') }}</h2>
-    <p>Adınızı ve telefonunuzu bırakın, sizi biz arayalım. Önce işi yerinde görür, sonra yazılı ve net bir fiyat veririz.</p>
+    <h2>{{ {'teklif':'Teklif Talebi','proje':'Proje Talebi','kesif':'Keşif Randevusu'}.get(tur, 'Projenizi Birlikte Planlayalım.') }}</h2>
+    <p>İhtiyaçlarınıza uygun profesyonel çözümler geliştirmek için bizimle iletişime geçin. Projenizi yerinde değerlendirelim, teknik gereksinimlerinizi belirleyelim ve size özel bir uygulama teklifi hazırlayalım.</p>
     <ul class="quote-points">
-      <li>Keşif ücretsizdir, karşılığında bir şey istenmez.</li>
-      <li>Teklif malzeme ve işçilik ayrıntısıyla, yazılı gelir.</li>
-      <li>Eşyalarınızı korur, işi planlanan günde teslim etmeyi hedefleriz.</li>
+      <li>Ücretsiz ön keşif ve ihtiyaç değerlendirmesi</li>
+      <li>Şeffaf, detaylı ve yazılı teklif</li>
+      <li>Planlı uygulama ve süreç koordinasyonu</li>
+      <li>Kalite odaklı çalışma anlayışı</li>
     </ul>
-    <p>Konuşarak anlatmak isterseniz: <a class="quote-call" href="tel:+{{ WA }}">{{ PHONE }}</a></p>
+    <p class="strong">PALAS GROUP — Güvenle İnşa Ediyoruz.</p>
+    <p><a class="quote-call" href="tel:+{{ WA }}">{{ ico("phone") }} {{ PHONE }}</a></p>
   </div>
   <div>
   {% if request.query_params.get('gonderildi') %}<div class="ok" role="status">Talebiniz bize ulaştı, teşekkürler. {{ CALLBACK }} sizi telefonla arayacağız. Beklemek istemezseniz <a href="https://wa.me/{{ WA }}" target="_blank" rel="noopener">WhatsApp'tan yazabilirsiniz</a>.</div>{% endif %}
-  {% if request.query_params.get('hata') %}<div class="err" role="alert">Sizi arayabilmemiz için adınızı ve geçerli bir telefon numarasını yazar mısınız?</div>{% endif %}
-  <form class="stack" method="post" action="/teklif">
+  {% if hata == 'dosya' %}<div class="err" role="alert">Dosya eklenemedi. JPG, PNG, WEBP veya PDF ve en fazla 5 MB olmalı. Lütfen formu yeniden gönderin.</div>
+  {% elif hata %}<div class="err" role="alert">Sizi arayabilmemiz için adınızı ve geçerli bir telefon numarasını yazar mısınız?</div>{% endif %}
+  <form class="stack" method="post" action="/teklif" enctype="multipart/form-data">
+    <h3>Proje ve Teklif Talep Formu</h3>
     <input type="hidden" name="tur" value="{{ tur }}">
     <input type="hidden" name="next" value="{{ next_page or '/' }}">
-    <label>Adınız soyadınız <input name="name" required maxlength="100" autocomplete="name"></label>
-    <label>Telefon numaranız <input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
-    <label>Hangi işi düşünüyorsunuz?
-      <select name="service">
+    <fieldset class="tip"><legend>Müşteri türü</legend>
+      <label><input type="radio" name="customer_type" value="Bireysel" checked> Bireysel</label>
+      <label><input type="radio" name="customer_type" value="Kurumsal"> Kurumsal</label></fieldset>
+    <label>Adınız ve soyadınız * <input name="name" required maxlength="100" autocomplete="name"></label>
+    <label class="firma">Firma / Kurum adı <input name="company" maxlength="120" autocomplete="organization"></label>
+    <label>Telefon numaranız * <input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
+    <label>E-posta adresiniz (isteğe bağlı) <input name="email" type="email" maxlength="120" autocomplete="email"></label>
+    <label>İlgilendiğiniz hizmet *
+      <select name="service" required><option value="">Hizmet alanı seçiniz</option>
         {% for d, label in DIVISIONS.items() %}<optgroup label="{{ label }}">
-          {% for c in groups[d] %}<option>{{ c.name }}</option>{% endfor %}</optgroup>{% endfor %}
+          {% for c in groups[d] %}<option value="{{ c.name }}"{% if c.name == secili %} selected{% endif %}>{{ c.name|ad }}</option>{% endfor %}</optgroup>{% endfor %}
       </select></label>
+    <label>Proje konumu * <input name="district" required maxlength="100" placeholder="Örn. Gebze, Kadıköy"></label>
     {% if tur == 'kesif' %}<label>Uygun olduğunuz gün <input name="tarih" type="date" min="{{ today() }}"></label>{% endif %}
-    <details class="more"><summary>İsterseniz ayrıntı ekleyin</summary>
-      <label>Hangi semtte? <input name="district" maxlength="100" placeholder="Örn. Gebze, Kadıköy"></label>
-      <label>Eklemek istedikleriniz <textarea name="message" rows="3" maxlength="1000"></textarea></label></details>
-    <p class="empty" style="font-size:.9rem">Bilgileriniz yalnızca teklif hazırlamak ve sizinle iletişime geçmek için işlenir. Ayrıntılar için <a href="/kvkk" target="_blank">aydınlatma metnine</a> bakabilirsiniz.</p>
-    <label class="check"><input type="checkbox" name="marketing"> <span>(İsteğe bağlı) Kampanya ve duyurular için telefon veya mesajla ulaşılmasına izin veriyorum. Teklif almak için bu kutuyu işaretlemeniz gerekmez.</span></label>
-    <button class="btn" type="submit">Beni arayın</button>
+    <label>Proje hakkında açıklama (isteğe bağlı) <textarea name="message" rows="3" maxlength="1000"></textarea></label>
+    <label>Proje fotoğrafı veya dosya (isteğe bağlı, en fazla 5 MB) <input name="attachment" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+    <p class="note">Kişisel verilerinizin işlenmesine ilişkin ayrıntılar için <a href="/kvkk" target="_blank">KVKK Aydınlatma Metni</a>'ni inceleyebilirsiniz.</p>
+    <label class="check"><input type="checkbox" name="marketing"> <span>(İsteğe bağlı) Kampanya ve duyurular hakkında ticari elektronik ileti almak istiyorum.</span></label>
+    <button class="btn" type="submit">Proje Talebimi Gönder</button>
   </form>
   </div>
 </div></section>

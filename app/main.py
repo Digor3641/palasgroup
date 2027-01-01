@@ -23,7 +23,7 @@ except ImportError:
     pass
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
@@ -42,6 +42,7 @@ sys.path.insert(0, str(_ROOT_DIR))
 
 from app import gallery, portal, siteimg, studio  # noqa: E402
 from app.icons import ico  # noqa: E402
+from app.icerik import DIV_INFO, LIVING_KARTLAR, NEDEN, SUREC, etiket  # noqa: E402
 
 BASE = Path(__file__).parent
 UPLOADS = BASE / "static" / "uploads"
@@ -49,6 +50,8 @@ DB_PATH = os.getenv("DB_PATH", str(BASE.parent / "palas.db"))
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 MAX_UPLOAD = 5 * 1024 * 1024
+# Müşterinin forma eklediği dosyalar: static dışında durur, yalnızca panelden indirilir.
+ATTACH_DIR = Path(DB_PATH).resolve().parent / "talep_dosyalari"
 STAFF_PASSWORD = os.getenv("STAFF_PASSWORD", "")
 SITE_URL = os.getenv("SITE_URL", "").rstrip("/")
 STATUSES = ["yeni", "arandı", "teklif verildi", "kazanıldı", "kaybedildi"]
@@ -80,28 +83,6 @@ def cat_icon(cat):
 
 # Menüde görünen kısa adlar ve ikonlar (ana sayfadaki "Hizmet Kategorileri" paneli)
 DIV_ICON = {"living": "🏠", "industrial": "🏭", "metal": "🔩", "engineering": "📐", "taahhut": "🤝"}
-DIV_INFO = {
-    "living": {
-        "tagline": "Ev ve iş yeri yenileme, boya, tadilat ve dekorasyon",
-        "items": ["Boya badana ve dekoratif boya", "Villa ve daire tadilatı", "Anahtar teslim yenileme",
-                  "Mutfak ve banyo uygulamaları", "Klasik ve neoklasik iç dekorasyon",
-                  "Mermer ve doğal taş uygulamaları", "Aydınlatma ve elektrik uygulamaları",
-                  "Duvar paneli, kartonpiyer, sütun, kemer ve niş"]},
-    "industrial": {
-        "tagline": "Çelik konstrüksiyon, fabrika bakımı ve endüstriyel yapılar",
-        "items": ["Çelik konstrüksiyon", "Fabrika bakım ve onarım", "Fabrika çatı sistemleri",
-                  "Endüstriyel yapılar", "Depo ve hangar inşaatları", "Çelik platform ve montaj işleri"]},
-    # Aşağıdaki üç bölümün metinleri taslaktır: admin > Site içeriği ya da bu dosyadan kendi işine göre düzelt.
-    "metal": {
-        "tagline": "Çit, kapı ve metal sistemleri",
-        "items": ["Çit ve kapı sistemleri", "Çelik platform ve montaj işleri", "Metal doğrama ve korkuluk"]},
-    "engineering": {
-        "tagline": "Mühendislik, proje hazırlama ve danışmanlık",
-        "items": ["Mühendislik ve proje hazırlama", "Proje danışmanlığı", "Keşif ve metraj"]},
-    "taahhut": {
-        "tagline": "Genel taahhüt: işin tamamını tek elden yürütme",
-        "items": ["Anahtar teslim işler", "Birden fazla işin tek ekipten koordinasyonu", "Planlama ve teslim takibi"]},
-}
 SEED = {
     "living": ["Boya Badana", "Alçı Sıva", "Dekoratif Boya", "Tadilat ve Yenileme", "İç Dekorasyon"],
     "industrial": ["Çelik Konstrüksiyon", "Fabrika Bakım ve Çatı", "Depo ve Hangar"],
@@ -116,15 +97,15 @@ EXTRA = [("industrial", "Fabrika Çatı Sistemleri"), ("industrial", "Sandviç P
 
 # Ana sayfadaki "işler hangi sırayla yürür" listesi: (aşama, açıklama, [(bölüm, kalem adı)])
 IS_SIRASI = [
-    ("Söküm ve duvar", "Eskiyi kaldırır, duvarı ve demiri hazırlarız.",
+    ("Saha Hazırlığı ve Yapısal Uygulamalar", "Uygulama öncesi hazırlık, kontrollü söküm ve yapısal düzenleme çalışmaları.",
      [("living", "Kırım Söküm"), ("living", "Duvar İşleri"), ("metal", "Kaynak İşleri")]),
-    ("Sıva ve şap", "Duvar ve zemin düzgün bir yüzeye kavuşur.",
+    ("Yüzey Hazırlığı ve Altyapı", "Duvar ve zemin yüzeylerinin uygulamaya uygun şekilde hazırlanması.",
      [("living", "Alçı Sıva"), ("living", "Hazır Sıva"), ("living", "Şap")]),
-    ("Yalıtım ve dış cephe", "Isı kaybını azaltır, cepheyi yeniler.",
+    ("Yalıtım ve Cephe Sistemleri", "Enerji verimliliği, yapı konforu ve dış cephe korumasına yönelik çözümler.",
      [("living", "Isı Yalıtımı"), ("living", "Dış Cephe Mantolama ve Boyama")]),
-    ("Kaplama ve tavan", "Zemin, ıslak hacim ve tavan işleri.",
+    ("İç Mekân ve Kaplama Sistemleri", "Estetik, işlevsellik ve uygulama kalitesini bir araya getiren iç mekân çözümleri.",
      [("living", "Seramik"), ("living", "Alçıpan Asma Tavan ve LED")]),
-    ("Boya ve teslim", "Son kat, temizlik ve birlikte kontrol.",
+    ("Son Kat Uygulamaları ve Teslim", "Yüzey bitirme, son kontroller ve teslim süreçlerinin koordineli yürütülmesi.",
      [("living", "Boya Badana"), ("living", "Merdiven Boşluğu Boyama"), ("living", "Tadilat ve Yenileme")]),
 ]
 
@@ -233,7 +214,9 @@ def init_db():
                          ("source", "TEXT NOT NULL DEFAULT 'web formu'"), ("followup", "TEXT NOT NULL DEFAULT ''"),
                          ("marketing_ok", "INTEGER NOT NULL DEFAULT 0"), ("consent_at", "TEXT NOT NULL DEFAULT ''"),
                          ("utm_medium", "TEXT NOT NULL DEFAULT ''"), ("utm_campaign", "TEXT NOT NULL DEFAULT ''"),
-                         ("landing", "TEXT NOT NULL DEFAULT ''")]:
+                         ("landing", "TEXT NOT NULL DEFAULT ''"),
+                         ("customer_type", "TEXT NOT NULL DEFAULT ''"), ("company", "TEXT NOT NULL DEFAULT ''"),
+                         ("email", "TEXT NOT NULL DEFAULT ''"), ("attachment", "TEXT NOT NULL DEFAULT ''")]:
             if col not in _cols(c, "leads"):
                 c.execute(f"ALTER TABLE leads ADD COLUMN {col} {ddl}")
         if "media_id" not in _cols(c, "content_posts"):
@@ -274,7 +257,7 @@ def get_or_create_customer(c, name, phone):
                      (name, phone, key)).lastrowid
 
 
-def create_lead(name, phone, service, district, message, source="web formu", marketing=False, attr=None):
+def create_lead(name, phone, service, district, message, source="web formu", marketing=False, attr=None, extra=None):
     attr = attr or {}
     with closing(db()) as c:
         cat = c.execute("SELECT division FROM categories WHERE name=?", (service,)).fetchone()
@@ -286,8 +269,24 @@ def create_lead(name, phone, service, district, message, source="web formu", mar
             (cid, name, phone, service, district, message, division, source,
              1 if marketing else 0, datetime.now().strftime("%Y-%m-%d %H:%M") if marketing else "",
              attr.get("medium", ""), attr.get("campaign", ""), attr.get("landing", ""))).lastrowid
+        if extra:      # yalnızca sunucunun belirlediği sütun adları
+            c.execute(f"UPDATE leads SET {','.join(k + '=?' for k in extra)} WHERE id=?", (*extra.values(), lid))
         c.commit()
         return lid
+
+
+def save_attachment(upload):
+    """Fotoğraf ya da PDF (en fazla 5 MB). (dosya adı, geçerli_mi)."""
+    if not upload or not upload.filename:
+        return "", True
+    data = upload.file.read(MAX_UPLOAD + 1)
+    ext = ".pdf" if data[:5] == b"%PDF-" else sniff_image(data)
+    if not ext or len(data) > MAX_UPLOAD:
+        return "", False
+    ATTACH_DIR.mkdir(parents=True, exist_ok=True)
+    name = secrets.token_hex(16) + ext
+    (ATTACH_DIR / name).write_bytes(data)
+    return name, True
 
 
 # ---------- yardımcılar ----------
@@ -459,10 +458,12 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 templates.env.filters["tl"] = tl
+templates.env.filters["ad"] = etiket
 templates.env.globals.update(
     site_img=siteimg.first, site_imgs=siteimg.items, portal_items=portal.items, has_campaigns=portal.has_campaigns,
     DIV_ICON=DIV_ICON, cat_icon=cat_icon, ico=ico, IS_SIRASI=IS_SIRASI, slugify=slugify, ADDRESS=os.getenv("ADDRESS", "").strip(),
     CALLBACK=os.getenv("GERI_DONUS_SOZU", "En kısa sürede").strip() or "En kısa sürede", today=today,
+    SUREC=SUREC, NEDEN=NEDEN, LIVING_KARTLAR=LIVING_KARTLAR, GOOGLE_VERIFY=os.getenv("GOOGLE_SITE_VERIFICATION", "").strip(),
     menu=menu, DIVISIONS=DIVISIONS, DIV_INFO=DIV_INFO, ROLE_LABELS=ROLE_LABELS,
     PHONE=os.getenv("PHONE", "0500 000 00 00"),
     WA=os.getenv("WA_NUMBER", "905000000000"),
@@ -642,20 +643,40 @@ def sitemap(request: Request):
 def quote(request: Request, name: str = Form(""), phone: str = Form(""),
           service: str = Form(""), district: str = Form(""),
           message: str = Form(""), marketing: str = Form(""), next: str = Form("/"),
-          tur: str = Form(""), tarih: str = Form("")):
-    back = next if next in ("/", "/iletisim") else "/"
+          tur: str = Form(""), tarih: str = Form(""), customer_type: str = Form(""),
+          company: str = Form(""), email: str = Form(""), attachment: UploadFile = File(None)):
+    ok_next = next in ("/", "/iletisim", *[f"/{d}" for d in DIVISIONS]) or re.fullmatch(r"/hizmet/[a-z0-9-]+", next)
+    back = next if ok_next else "/"
     name, phone = name.strip()[:100], phone.strip()[:30]
     tur = tur if tur in TALEP_TURLERI else ""
     if not name or len(re.sub(r"\D", "", phone)) < 10:
         return RedirectResponse(f"{back}?hata=1{'&tur=' + tur if tur else ''}#teklif", status_code=303)
+    file_name, file_ok = save_attachment(attachment)
+    if not file_ok:
+        return RedirectResponse(f"{back}?hata=dosya{'&tur=' + tur if tur else ''}#teklif", status_code=303)
+    kind = customer_type if customer_type in ("Bireysel", "Kurumsal") else ""
+    extra = {"customer_type": kind, "company": company.strip()[:120] if kind == "Kurumsal" else "",
+             "email": email.strip()[:120], "attachment": file_name}
     attr = request.session.get("attr") or {}
     msg = message.strip()[:1000]
     if tur:                      # talep türü (teklif / proje / keşif) mesajın başına yazılır, satış ekibi görsün
         extra = f" · tercih edilen gün: {tarih.strip()[:20]}" if tur == "kesif" and tarih.strip() else ""
         msg = f"[{TALEP_TURLERI[tur]}{extra}] {msg}".strip()
     create_lead(name, phone, service.strip()[:100], district.strip()[:100], msg,
-                source=attr.get("source", "web formu"), marketing=marketing == "on", attr=attr)
+                source=attr.get("source", "web formu"), marketing=marketing == "on", attr=attr, extra=extra)
     return RedirectResponse(f"{back}?gonderildi=1#teklif", status_code=303)
+
+
+@app.get("/admin/talepler/{lid}/dosya")
+def lead_file(request: Request, lid: int):
+    if (r := need(request)):
+        return r
+    with closing(db()) as c:
+        row = c.execute("SELECT attachment FROM leads WHERE id=?", (lid,)).fetchone()
+    f = ATTACH_DIR / Path(row["attachment"]).name if row and row["attachment"] else None
+    if not f or not f.is_file():
+        return PlainTextResponse("Dosya bulunamadı.", status_code=404)
+    return FileResponse(f, filename=f"talep-{lid}{f.suffix}")
 
 
 # ---------- giriş ----------
@@ -2008,6 +2029,8 @@ def make_backup_zip():
             for f in sorted(UPLOADS.glob("*")):
                 if f.is_file() and f.name != ".gitkeep":
                     z.write(f, f"uploads/{f.name}")
+            for f in sorted(ATTACH_DIR.glob("*")):       # müşterilerin forma eklediği dosyalar
+                z.write(f, f"talep_dosyalari/{f.name}")
             for f in sorted(gallery.GALLERY.rglob("*")):   # kalıcı galeri + manifest
                 if f.is_file():
                     z.write(f, "gallery/" + f.relative_to(gallery.GALLERY).as_posix())

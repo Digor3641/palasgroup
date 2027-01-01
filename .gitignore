@@ -1,4 +1,5 @@
 .env.*
+talep_dosyalari/
 render.env
 !.env.example
 .env

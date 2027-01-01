@@ -1,24 +1,29 @@
 {% extends "base.html" %}
-{% block title %}{{ DIVISIONS[div] }} | PALAS GROUP - Kocaeli ve İstanbul{% endblock %}
-{% block desc %}{{ DIVISIONS[div] }}: {{ DIV_INFO[div].tagline }}. Kocaeli ve İstanbul'da ücretsiz keşif ve yazılı net fiyat.{% endblock %}
+{% set info = DIV_INFO[div] %}
+{% block title %}{{ DIVISIONS[div] }}: {{ info.tagline }} | PALAS GROUP{% endblock %}
+{% block desc %}{{ DIVISIONS[div] }} - {{ info.tagline }}. İstanbul Anadolu Yakası ve Kocaeli'de keşif ve yazılı teklif.{% endblock %}
 {% block content %}
-{% set groups = menu() %}
 {% set ph = site_img(div) %}<div class="hero{{ ' has-img' if ph }}"{% if ph %} style="--hero-img:url('{{ ph.url }}')"{% endif %}><div class="wrap">
-  <span class="badge {{ 'ind' if div == 'industrial' }}">{{ DIVISIONS[div] }}</span>
-  <h1 style="margin-top:12px">{{ DIV_INFO[div].tagline }}</h1>
-  <p>Kocaeli ve İstanbul'dayız. Ne yapmak istediğinizi bize anlatın, keşfe biz gelelim.</p>
-  <a class="btn" href="#teklif">Ücretsiz keşif iste</a>
+  <p class="eyebrow">{{ 'GENEL TAAHHÜT VE PROJE YÖNETİMİ' if div == 'taahhut' else DIVISIONS[div] }}</p>
+  <h1>{{ info.title }}</h1>
+  <p>{{ info.lead }}</p>
+  {% if div == 'taahhut' %}<ul class="ozellik"><li>{{ ico("helmet") }}Proje Yönetimi</li><li>{{ ico("clipboard") }}Maliyet Optimizasyonu</li><li>{{ ico("briefcase") }}Planlı Uygulama</li><li>{{ ico("shield") }}Kalite ve Güven</li></ul>{% endif %}
+  <p class="giris-btn"><a class="btn" href="#teklif">Keşif ve Proje Talebi</a> <a class="btn alt" href="tel:+{{ WA }}">Bize Ulaşın</a></p>
 </div></div>
+<section id="hizmetler"><div class="wrap">
+  <h2>Uzmanlık ve Hizmet Alanlarımız</h2>
+  {% if div == 'living' %}<div class="cards">{% for baslik, aciklama, foto, slug in LIVING_KARTLAR %}
+    <a class="kart" href="/hizmet/{{ slug }}"><img src="/static/konsept/{{ foto }}.jpg" alt="{{ baslik }} konsept görseli" loading="lazy" decoding="async"><span><b>{{ baslik }}</b><small>{{ aciklama }}</small></span></a>{% endfor %}</div>
+  <p class="note">Örnek tasarım ve konsept görseller.</p>
+  {% else %}<ul class="tick">{% for ad, slug in info.links %}<li>{% if slug %}<a href="/hizmet/{{ slug }}">{{ ad }}</a>{% else %}{{ ad }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+</div></section>
 <section class="tint"><div class="wrap">
-  <h2>Neler yapıyoruz?</h2>
-  <ul class="tick">{% for it in DIV_INFO[div]['items'] %}<li>{{ it }}</li>{% endfor %}</ul>
-  <h3 style="margin:26px 0 12px">Çalışma bölümleri</h3>
-  <div class="grid">{% for c in cats %}<div class="card">{% if c.cover %}<a href="/hizmet/{{ c.slug }}" tabindex="-1" aria-hidden="true"><img class="cat-cover" src="{{ c.cover }}" alt="" loading="lazy" decoding="async"></a>{% endif %}<a class="cat" href="/hizmet/{{ c.slug }}">{{ c.name }} →</a></div>{% endfor %}</div>
+  <h2>Profesyonel Uygulama Hizmetlerimiz</h2>
+  <div class="grid">{% for c in cats %}<div class="card">{% if c.cover %}<a href="/hizmet/{{ c.slug }}" tabindex="-1" aria-hidden="true"><img class="cat-cover" src="{{ c.cover }}" alt="" loading="lazy" decoding="async"></a>{% endif %}<a class="cat" href="/hizmet/{{ c.slug }}">{{ c.name|ad }}</a></div>{% endfor %}</div>
 </div></section>
 <section><div class="wrap">
-  <h2>Çalışmalarımız</h2>
-  {% if recent %}{% with items=recent %}{% include "_media.html" %}{% endwith %}
-  {% else %}<p class="empty">Bu alandaki işlerimizi hazırlıyoruz, çok yakında burada olacak.</p>{% endif %}
+  {% if recent %}<h2>Çalışmalarımız</h2>{% with items=recent %}{% include "_media.html" %}{% endwith %}
+  {% elif div != 'living' %}<h2>Tasarım ve Uygulama Konseptlerimiz</h2>{% with konsept_div=[div] %}{% include "_konsept.html" %}{% endwith %}{% endif %}
 </div></section>
-{% set next_page = '/' %}{% include "_quote.html" %}
+{% set next_page = '/' ~ div %}{% include "_quote.html" %}
 {% endblock %}

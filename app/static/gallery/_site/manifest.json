@@ -1,14 +1,14 @@
 {
  "living": [
   {
-   "file": "_site/living/1798038348087-c4f9.jpg",
-   "alt": "Dış cephe boya uygulaması"
+   "file": "_site/living/konsept.jpg",
+   "alt": "Modern villa cephesi konsept görseli"
   }
  ],
  "industrial": [
   {
-   "file": "_site/industrial/1798038348128-941c.jpg",
-   "alt": "Çatı çelik konstrüksiyon montajı"
+   "file": "_site/industrial/konsept.jpg",
+   "alt": "Çelik konstrüksiyon yapı konsept görseli"
   }
  ],
  "process": [
@@ -27,6 +27,24 @@
   {
    "file": "_site/contact/1798038348248-b78c.jpg",
    "alt": "Çelik çatı konstrüksiyonu"
+  }
+ ],
+ "metal": [
+  {
+   "file": "_site/metal/konsept.jpg",
+   "alt": "Çelik platform ve merdiven konsept görseli"
+  }
+ ],
+ "engineering": [
+  {
+   "file": "_site/engineering/konsept.jpg",
+   "alt": "Teknik çizim ve 3D model konsept görseli"
+  }
+ ],
+ "taahhut": [
+  {
+   "file": "_site/taahhut/konsept.jpg",
+   "alt": "Şantiye ve vinç konsept görseli"
   }
  ]
 }

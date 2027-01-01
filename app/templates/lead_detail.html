@@ -5,6 +5,8 @@
   <p><a href="/admin/talepler">← Tüm talepler</a></p>
   <h2>{{ lead.name }} <span class="badge {{ 'ind' if lead.division == 'industrial' }}">{{ DIVISIONS[lead.division] }}</span></h2>
   <p><a href="tel:{{ lead.phone }}">{{ lead.phone }}</a> · {{ lead.service }}{% if lead.district %} · {{ lead.district }}{% endif %} · Kaynak: {{ lead.source }} · {{ lead.created[:16] }}</p>
+  {% if lead.customer_type or lead.email %}<p>{{ lead.customer_type }}{% if lead.company %} · {{ lead.company }}{% endif %}{% if lead.email %} · <a href="mailto:{{ lead.email }}">{{ lead.email }}</a>{% endif %}</p>{% endif %}
+  {% if lead.attachment %}<p><a href="/admin/talepler/{{ lead.id }}/dosya">Müşterinin eklediği dosyayı indir</a></p>{% endif %}
   <p style="margin-top:6px">Kampanya izni: {% if lead.marketing_ok %}<strong class="pos">var</strong> ({{ lead.consent_at }}){% else %}<strong>yok</strong> (sadece teklif için iletişim){% endif %}</p>
   {% if lead.message %}<p style="margin-top:10px"><strong>Müşteri notu:</strong> {{ lead.message }}</p>{% endif %}
 
